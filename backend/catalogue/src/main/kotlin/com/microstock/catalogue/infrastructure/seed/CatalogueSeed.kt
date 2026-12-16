@@ -1,10 +1,16 @@
-// Local seed data for the catalogue module: 3 fictional brands and 20 SKUs.
+// Local seed data for the catalogue module: 3 fictional verified brands with 20 SKUs, plus one
+// brand sign-up waiting for verification (for the ops approvals demo). Rules: CAT-01, CAT-02.
 
 package com.microstock.catalogue.infrastructure.seed
 
+import com.microstock.catalogue.api.BrandCheck
+import com.microstock.catalogue.domain.CheckStatus
+import com.microstock.catalogue.infrastructure.JdbcBrands
+import com.microstock.shared.api.crypto.DocumentCipher
 import com.microstock.shared.api.ids.BrandId
 import com.microstock.shared.api.money.Money
 import com.microstock.shared.api.seed.PunePilotSeed
+import com.microstock.shared.api.seed.SampleDocument
 import com.microstock.shared.api.seed.SeedContributor
 import com.microstock.shared.api.settings.SettingKey
 import com.microstock.shared.api.settings.SettingsService
@@ -13,11 +19,17 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
-/** Seeds 3 verified brands (two Storefront, one Fulfil) and 20 shelf-stable SKUs. */
+/**
+ * Seeds 3 verified brands (two Storefront, one Fulfil) and 20 shelf-stable SKUs. Verified brands get
+ * their three approved sample documents (CAT-02 holds for seed data too). One more brand, Millet
+ * Mornings, is `PENDING` with three documents to review.
+ */
 @Component
 class CatalogueSeed(
     private val jdbc: JdbcClient,
     private val settings: SettingsService,
+    private val brands: JdbcBrands,
+    private val cipher: DocumentCipher,
 ) : SeedContributor {
     override val module = "catalogue"
     override val order = 30
@@ -25,6 +37,7 @@ class CatalogueSeed(
     @Transactional
     override fun seed() {
         CatalogueSeedData.brands.forEach(::insertBrand)
+        CatalogueSeedData.brands.forEach(::seedDocuments)
         // CAT-01: even seed SKUs must meet `shelfLife.minMonthsAtInbound` (Business settings) and
         // must not need a cold chain, so local data never contains products the network would refuse.
         val minShelfLife = settings.number(SettingKey.SHELF_LIFE_MIN_MONTHS_AT_INBOUND)
@@ -36,7 +49,7 @@ class CatalogueSeed(
 
     override fun counts(): Map<String, Long> =
         mapOf(
-            "brands" to jdbc.sql("SELECT count(*) FROM brands").query(Long::class.java).single(),
+            "brands" to jdbc.sql("SELECT count(*) FROM brands WHERE status = 'VERIFIED'").query(Long::class.java).single(),
             "skus" to jdbc.sql("SELECT count(*) FROM skus").query(Long::class.java).single(),
         )
 
@@ -44,8 +57,10 @@ class CatalogueSeed(
         jdbc
             .sql(
                 """
-                INSERT INTO brands (id, city_id, legal_name, display_name, slug, gstin, fssai_licence, plan, status)
-                VALUES (:id, :cityId, :legalName, :displayName, :slug, :gstin, :fssai, :plan, 'VERIFIED')
+                INSERT INTO brands (id, city_id, legal_name, display_name, slug, gstin, fssai_licence, plan, status,
+                                    contact_name, bank_account_name, bank_ifsc, bank_account_last4, verified_at)
+                VALUES (:id, :cityId, :legalName, :displayName, :slug, :gstin, :fssai, :plan, :status,
+                        :contact, :legalName, 'HDFC0000001', :last4, CASE WHEN :status = 'VERIFIED' THEN now() END)
                 ON CONFLICT (id) DO NOTHING
                 """.trimIndent(),
             ).param("id", brand.id.value)
@@ -56,7 +71,26 @@ class CatalogueSeed(
             .param("gstin", brand.gstin)
             .param("fssai", brand.fssai)
             .param("plan", brand.plan)
-            .update()
+            .param("status", brand.status)
+            .param("contact", brand.contact)
+            .param(
+                "last4",
+                brand.gstin
+                    .takeLast(4)
+                    .filter(Char::isDigit)
+                    .padStart(4, '0'),
+            ).update()
+    }
+
+    // Verified seed brands get approved documents; the pending one gets documents waiting for review.
+    private fun seedDocuments(brand: CatalogueSeedData.SeedBrand) {
+        if (brands.documents(brand.id).isNotEmpty()) return
+        val row = requireNotNull(brands.find(brand.id))
+        val status = if (brand.status == "VERIFIED") CheckStatus.APPROVED else CheckStatus.PENDING
+        BrandCheck.entries.forEach { check ->
+            val bytes = SampleDocument.png(check.label, brand.legalName)
+            brands.upsertDocument(row, check, "${check.name.lowercase()}.png", "image/png", bytes.size, cipher.encrypt(bytes), status)
+        }
     }
 
     private fun insertSku(sku: CatalogueSeedData.SeedSku) {
@@ -93,6 +127,8 @@ internal object CatalogueSeedData {
         val gstin: String,
         val fssai: String,
         val plan: String,
+        val contact: String,
+        val status: String = "VERIFIED",
     )
 
     data class SeedSku(
@@ -117,6 +153,7 @@ internal object CatalogueSeedData {
                 "27AAAAA0000A1Z5",
                 "11500000000001",
                 "STOREFRONT",
+                "Nikhil Rane",
             ),
             SeedBrand(
                 PunePilotSeed.BRAND_MONSOON_MILL,
@@ -126,6 +163,7 @@ internal object CatalogueSeedData {
                 "27BBBBB0000B1Z5",
                 "11500000000002",
                 "STOREFRONT",
+                "Sunita Kale",
             ),
             SeedBrand(
                 PunePilotSeed.BRAND_LITTLE_GHEE_FARM,
@@ -135,6 +173,18 @@ internal object CatalogueSeedData {
                 "27CCCCC0000C1Z5",
                 "11500000000003",
                 "FULFIL",
+                "Vivek Gokhale",
+            ),
+            SeedBrand(
+                PunePilotSeed.BRAND_APPLICANT,
+                "Millet Mornings Foods Private Limited",
+                "Millet Mornings",
+                "millet-mornings",
+                "27DDDDD0000D1Z5",
+                "11500000000004",
+                "STOREFRONT",
+                "Anjali Rao",
+                status = "PENDING",
             ),
         )
 

@@ -5,6 +5,7 @@ package com.microstock.shared.infrastructure.audit
 import com.microstock.shared.api.audit.AuditEntry
 import com.microstock.shared.api.audit.AuditLog
 import com.microstock.shared.api.ids.AuditEntryId
+import com.microstock.shared.web.RequestIds
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Propagation
@@ -39,7 +40,7 @@ class JdbcAuditLog(
             .param("reason", entry.reason)
             .param("before", entry.before?.let(objectMapper::writeValueAsString))
             .param("after", entry.after?.let(objectMapper::writeValueAsString))
-            .param("requestId", entry.requestId)
+            .param("requestId", entry.requestId ?: RequestIds.current())
             .update()
         return id
     }

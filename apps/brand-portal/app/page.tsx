@@ -1,8 +1,9 @@
 /**
- * Brand portal home: a build-step-1 shell that proves the app starts, uses the shared design system
- * and reaches the backend. Real features arrive in steps 2, 3, 7 and 8.
+ * Brand portal home: sign up or sign in, plus the local services check. The brand dashboard (B1)
+ * arrives with stock and orders in later build steps.
  */
 import { Card } from "@microstock/ui";
+import Link from "next/link";
 import { BackendStatus } from "@/features/system-status/BackendStatus";
 
 // Read the backend status on every request, not at build time.
@@ -19,6 +20,12 @@ export default function HomePage() {
           The self-serve web app where brands sign up, manage products and stock, and see orders and
           statements.
         </p>
+        <Link
+          href="/sign-in"
+          className="mt-gutter-md flex h-13 w-fit items-center rounded-button bg-primary px-gutter-xl font-semibold text-on-primary"
+        >
+          Sign up or sign in
+        </Link>
       </header>
       <Card>
         <h2 className="text-heading mb-gutter-md">Local services</h2>

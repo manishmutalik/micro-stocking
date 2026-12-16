@@ -2,9 +2,8 @@
 
 The internal web app where the operations team runs approvals, dispatch, exceptions, money and settings.
 
-**Status:** build step 1 shell. It starts, uses the shared design system (`@microstock/ui`), and
-shows whether the backend is reachable with its seed data. The features listed in the handover's
-Module 12 section arrive in steps 2, 5 and 9.
+**Status:** sign-in and the `approvals` feature are built (step 2). The map, dispatch, exceptions,
+money and settings features arrive in steps 5 and 9.
 
 **Stack:** Next.js (App Router), TypeScript (strict), Tailwind CSS v4 with the shared tokens,
 generated `@microstock/api-client`.
@@ -13,10 +12,14 @@ generated `@microstock/api-client`.
 
 One folder per feature under `features/`, with its components, hooks and API calls together.
 
-| Folder                    | What                                 |
-| ------------------------- | ------------------------------------ |
-| `app/`                    | Routes (App Router)                  |
-| `features/system-status/` | Backend status card on the home page |
+| Folder                    | What                                                    |
+| ------------------------- | ------------------------------------------------------- |
+| `app/`                    | Routes (App Router)                                     |
+| `features/system-status/` | Backend status card on the home page                    |
+| `features/auth/`          | Staff sign-in (Google Workspace; dev sign-in locally)   |
+| `features/approvals/`     | Approvals queue and document review (design O4)         |
+| `features/shell/`         | Sidebar                                                 |
+| `lib/session.ts`          | Staff token in an httpOnly cookie; typed backend client |
 
 ## Run
 
@@ -24,7 +27,22 @@ One folder per feature under `features/`, with its components, hooks and API cal
 pnpm --filter @microstock/ops-console dev   # http://localhost:3002
 ```
 
-Set `BACKEND_URL` if the backend is not on `http://localhost:8080`.
+| Variable           | What                                                                                                                               |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `BACKEND_URL`      | Backend base URL (default `http://localhost:8080`)                                                                                 |
+| `GOOGLE_CLIENT_ID` | Shows "Sign in with Google"; the backend must have the same client ID (IDN-05)                                                     |
+| `OPS_DEV_SIGN_IN`  | `true` shows a development sign-in for seeded staff (`ops@microstock.example`); the backend accepts it only in its `local` profile |
+
+## Approvals (design O4)
+
+Tabs for stockists and brands; the queue shows "n of m checks". Each document opens in a new tab
+through `/documents/...`, which fetches it with the staff token; the backend audits every view
+(IDN-04), so documents are never loaded as background thumbnails. "Approve" and "Reject" (with a
+reason the applicant sees) act on one check; "Activate stockist" or "Verify brand" appears once every
+check is approved (IDN-02, CAT-02). Every decision sends a reason (OPS-01).
+
+Microsoft Entra sign-in is supported by the backend; its button is added when the first ops team
+uses Microsoft accounts (`TODO(decision: which SSO provider the ops team uses)`).
 
 ## Checks
 

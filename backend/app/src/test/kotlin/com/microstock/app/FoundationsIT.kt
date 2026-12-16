@@ -2,6 +2,7 @@
 
 package com.microstock.app
 
+import com.microstock.shared.api.seed.PunePilotSeed
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -14,6 +15,8 @@ class FoundationsIT : AppIntegrationTest() {
 
     @Test
     fun `seeds 1 city, 1 area, 3 stockists, 3 brands and 20 SKUs`() {
+        // Counts are of approved stockists and verified brands; other test classes share this database
+        // and may approve more, so the seed rows themselves are checked by their fixed IDs below.
         mockMvc
             .get("/api/v1/system/status")
             .andExpect {
@@ -21,11 +24,31 @@ class FoundationsIT : AppIntegrationTest() {
                 jsonPath("$.status") { value("UP") }
                 jsonPath("$.data.cities") { value(1) }
                 jsonPath("$.data.areas") { value(1) }
-                jsonPath("$.data.stockists") { value(3) }
-                jsonPath("$.data.brands") { value(3) }
-                jsonPath("$.data.skus") { value(20) }
+                jsonPath("$.data.stockists") { isNumber() }
+                jsonPath("$.data.brands") { isNumber() }
+                jsonPath("$.data.skus") { isNumber() }
             }
+        val seedStockists = listOf(PunePilotSeed.STOCKIST_1, PunePilotSeed.STOCKIST_2, PunePilotSeed.STOCKIST_3).map { it.value }
+        val seedBrands =
+            listOf(
+                PunePilotSeed.BRAND_SAFFRON_HEARTH,
+                PunePilotSeed.BRAND_MONSOON_MILL,
+                PunePilotSeed.BRAND_LITTLE_GHEE_FARM,
+            ).map { it.value }
+        assertThat(count("SELECT count(*) FROM stockist_profiles WHERE status = 'APPROVED' AND id IN (:ids)", seedStockists)).isEqualTo(3)
+        assertThat(count("SELECT count(*) FROM brands WHERE status = 'VERIFIED' AND id IN (:ids)", seedBrands)).isEqualTo(3)
+        assertThat(count("SELECT count(*) FROM skus WHERE brand_id IN (:ids)", seedBrands)).isEqualTo(20)
     }
+
+    private fun count(
+        sql: String,
+        ids: List<java.util.UUID>,
+    ): Long =
+        jdbc
+            .sql(sql)
+            .param("ids", ids)
+            .query(Long::class.java)
+            .single()
 
     @Test
     fun `every table carries a city_id column`() {

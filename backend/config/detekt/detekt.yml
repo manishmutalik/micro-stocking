@@ -13,3 +13,10 @@ style:
     excludes: ['**/test/**', '**/seed/**']
   MaxLineLength:
     maxLineLength: 140
+  ThrowsCount:
+    # Use cases validate their input with one guard clause per business rule, each throwing a
+    # DomainException with its own error code; splitting them apart hides which rule failed.
+    max: 4
+  ReturnCount:
+    # Early returns for "not found" and "not allowed" guards read better than nested ifs.
+    excludeGuardClauses: true

@@ -19,3 +19,4 @@ backend/**/build/
 .env
 .env.*
 !.env.example
+.jqwik-database

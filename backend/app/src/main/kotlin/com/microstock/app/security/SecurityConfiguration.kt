@@ -6,9 +6,11 @@ package com.microstock.app.security
 import com.microstock.shared.api.auth.CurrentUser
 import com.microstock.shared.api.auth.Role
 import com.microstock.shared.api.errors.ErrorCode
+import com.microstock.shared.api.web.PublicEndpoints
 import com.microstock.shared.infrastructure.auth.JwtTokenService
 import com.microstock.shared.web.ApiErrors
 import jakarta.servlet.http.HttpServletResponse
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.convert.converter.Converter
@@ -24,13 +26,21 @@ import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 import org.springframework.security.web.SecurityFilterChain
+import org.springframework.web.cors.CorsConfiguration
+import org.springframework.web.cors.CorsConfigurationSource
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 import tools.jackson.databind.ObjectMapper
 
-/** Configures Spring Security. Public paths are listed in [PUBLIC_PATHS]; everything else needs a token. */
+/**
+ * Configures Spring Security. Public paths are [PUBLIC_PATHS] plus each module's [PublicEndpoints];
+ * everything else needs a token.
+ */
 @Configuration
 @EnableMethodSecurity
 class SecurityConfiguration(
     private val objectMapper: ObjectMapper,
+    private val modulePublicEndpoints: List<PublicEndpoints>,
+    @param:Value("\${microstock.web.cors-allowed-origins:}") private val corsAllowedOrigins: List<String>,
 ) {
     /** The filter chain: no sessions, no CSRF (no cookies are used), JWT bearer tokens. */
     @Bean
@@ -40,9 +50,12 @@ class SecurityConfiguration(
     ): SecurityFilterChain {
         http
             .csrf { it.disable() }
+            .cors { it.configurationSource(corsConfigurationSource()) }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests {
                 it.requestMatchers(*PUBLIC_PATHS).permitAll()
+                // Each module declares its own public endpoints (sign-in, public Storefront pages).
+                modulePublicEndpoints.flatMap { e -> e.paths }.forEach { path -> it.requestMatchers(path).permitAll() }
                 it.anyRequest().authenticated()
             }.oauth2ResourceServer { rs ->
                 rs.jwt { jwt -> jwt.decoder(jwtDecoder).jwtAuthenticationConverter(RolesClaimConverter()) }
@@ -53,6 +66,21 @@ class SecurityConfiguration(
                 it.accessDeniedHandler { _, response, _ -> forbidden(response) }
             }
         return http.build()
+    }
+
+    /**
+     * Browser apps on other origins. The Next.js apps call the backend from their servers, so only
+     * the stockist app's web build (local development) needs this; the list is empty by default.
+     * Bearer tokens only, no cookies, so credentials are not allowed.
+     */
+    private fun corsConfigurationSource(): CorsConfigurationSource {
+        val config =
+            CorsConfiguration().apply {
+                allowedOrigins = corsAllowedOrigins.filter { it.isNotBlank() }
+                allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE")
+                allowedHeaders = listOf("Authorization", "Content-Type", "Idempotency-Key")
+            }
+        return UrlBasedCorsConfigurationSource().apply { registerCorsConfiguration("/api/**", config) }
     }
 
     /** Verifies token signature, expiry and issuer. */

@@ -4,7 +4,119 @@
  */
 
 export interface paths {
-    "/api/v1/settings": {
+    "/api/v1/auth/otp/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["requestOtp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/otp/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verifyOtp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/staff/sso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["staffSso"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand-users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand-users/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["invite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["queue_1"];
+        put?: never;
+        post: operations["signUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brandId}/skus": {
         parameters: {
             query?: never;
             header?: never;
@@ -12,6 +124,198 @@ export interface paths {
             cookie?: never;
         };
         get: operations["list"];
+        put?: never;
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brandId}/storefront": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["settings"];
+        put: operations["save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brandId}/storefront/banner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["banner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brandId}/storefront/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["logo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["brand"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{id}/documents/{check}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["document_1"];
+        put: operations["upload_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{id}/plan-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["changePlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{id}/verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["decide_1"];
+        trace?: never;
+    };
+    "/api/v1/catalogue/images/**": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["image"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["plans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -29,6 +333,118 @@ export interface paths {
         };
         get?: never;
         put: operations["update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/skus/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update_1"];
+        trace?: never;
+    };
+    "/api/v1/skus/{id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["addImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stockists/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["queue"];
+        put?: never;
+        post: operations["apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stockists/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["application"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stockists/{id}/documents/{check}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["document"];
+        put: operations["upload"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stockists/{id}/verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["decide"];
+        trace?: never;
+    };
+    "/api/v1/storefront/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["page"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -56,6 +472,193 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AreaView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            status: string;
+        };
+        BrandCheckView: {
+            /** @enum {string} */
+            check: "GST_REGISTRATION" | "FSSAI_LICENCE" | "BANK_ACCOUNT";
+            document?: components["schemas"]["BrandDocumentInfo"] | null;
+            label: string;
+            reviewNote?: string | null;
+            /** Format: date-time */
+            reviewedAt?: string | null;
+            /** @enum {string} */
+            status: "MISSING" | "PENDING" | "APPROVED" | "REJECTED";
+        };
+        BrandDocumentInfo: {
+            contentType: string;
+            fileName: string;
+            /** Format: int32 */
+            sizeBytes: number;
+            /** Format: date-time */
+            uploadedAt: string;
+        };
+        BrandSignUpBody: {
+            bankAccountName: string;
+            bankAccountNumber: string;
+            bankIfsc: string;
+            /** Format: uuid */
+            cityId: string;
+            /** Format: email */
+            contactEmail?: string | null;
+            contactName: string;
+            displayName: string;
+            fssaiLicence: string;
+            gstin: string;
+            legalName: string;
+            /** @enum {string} */
+            plan: "FULFIL" | "STOREFRONT";
+            slug?: string | null;
+        };
+        BrandUserView: {
+            /** Format: uuid */
+            brandId: string;
+            brandRole: string;
+            displayName: string;
+            email?: string | null;
+            /** Format: uuid */
+            id: string;
+            phone: string;
+            status: string;
+        };
+        BrandVerificationBody: {
+            /** @enum {string|null} */
+            check?: "GST_REGISTRATION" | "FSSAI_LICENCE" | "BANK_ACCOUNT" | null;
+            /** @enum {string} */
+            decision: "APPROVE" | "REJECT";
+            reason: string;
+        };
+        BrandView: {
+            /** Format: int32 */
+            approvedChecks: number;
+            bankAccountLast4?: string | null;
+            bankAccountName?: string | null;
+            bankIfsc?: string | null;
+            canApprove: boolean;
+            checks: components["schemas"]["BrandCheckView"][];
+            /** Format: uuid */
+            cityId: string;
+            contactEmail?: string | null;
+            contactName?: string | null;
+            displayName: string;
+            fssaiLicence?: string | null;
+            gstin?: string | null;
+            /** Format: uuid */
+            id: string;
+            legalName: string;
+            /** @enum {string|null} */
+            pendingPlan?: "FULFIL" | "STOREFRONT" | null;
+            /** Format: date */
+            pendingPlanFrom?: string | null;
+            /** @enum {string} */
+            plan: "FULFIL" | "STOREFRONT";
+            slug: string;
+            /** @enum {string} */
+            status: "PENDING" | "VERIFIED" | "REJECTED" | "SUSPENDED";
+            statusReason?: string | null;
+            /** Format: date-time */
+            submittedAt: string;
+            /** Format: int32 */
+            totalChecks: number;
+            /** Format: date-time */
+            verifiedAt?: string | null;
+        };
+        CheckView: {
+            /** @enum {string} */
+            check: "ID_PROOF" | "ADDRESS_PROOF" | "POLICE_VERIFICATION" | "SOCIETY_NOC" | "FSSAI_REGISTRATION";
+            document?: components["schemas"]["DocumentInfo"] | null;
+            label: string;
+            reviewNote?: string | null;
+            /** Format: date-time */
+            reviewedAt?: string | null;
+            /** @enum {string} */
+            status: "MISSING" | "PENDING" | "APPROVED" | "REJECTED";
+        };
+        CityView: {
+            areas: components["schemas"]["AreaView"][];
+            /** Format: uuid */
+            id: string;
+            name: string;
+            state: string;
+            timezone: string;
+        };
+        ContrastCheck: {
+            adjusted: boolean;
+            fellBackToDefault: boolean;
+            notes: string[];
+            readable: boolean;
+        };
+        DocumentInfo: {
+            contentType: string;
+            fileName: string;
+            /** Format: int32 */
+            sizeBytes: number;
+            /** Format: date-time */
+            uploadedAt: string;
+        };
+        InviteBody: {
+            displayName: string;
+            /** Format: email */
+            email?: string | null;
+            phone: string;
+        };
+        LogoUploadView: {
+            logoUrl: string;
+            suggestedColours: string[];
+        };
+        MeView: {
+            /** Format: uuid */
+            brandId?: string | null;
+            /** Format: uuid */
+            cityId?: string | null;
+            displayName?: string | null;
+            email?: string | null;
+            permissions: string[];
+            phone?: string | null;
+            roles: string[];
+            /** Format: uuid */
+            stockistId?: string | null;
+            /** Format: uuid */
+            userId: string;
+        };
+        OtpRequestBody: {
+            phone: string;
+            /** @enum {string} */
+            purpose: "CUSTOMER" | "STOCKIST" | "BRAND";
+        };
+        OtpRequested: {
+            /** Format: uuid */
+            challengeId: string;
+            devCode?: string | null;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        OtpVerifyBody: {
+            /** Format: uuid */
+            challengeId: string;
+            code: string;
+        };
+        PlanChangeBody: {
+            /** @enum {string} */
+            plan: "FULFIL" | "STOREFRONT";
+        };
+        PlanView: {
+            /** Format: int32 */
+            commissionBps: number;
+            /** Format: int64 */
+            deliveryFeePerOrderPaise: number;
+            firstMonthFree: boolean;
+            /** Format: int64 */
+            monthlyFeePaise: number;
+            /** Format: int64 */
+            perOrderFeePaise: number;
+            /** @enum {string} */
+            plan: "FULFIL" | "STOREFRONT";
+        };
         SettingView: {
             /** Format: uuid */
             cityId?: string | null;
@@ -69,17 +672,199 @@ export interface components {
             usedBy: string;
             value?: string | null;
         };
+        SkuBody: {
+            barcode: string;
+            coldChain?: boolean;
+            /** Format: int64 */
+            mrpPaise: number;
+            name: string;
+            packSize: string;
+            /** Format: int64 */
+            sellingPricePaise: number;
+            /** Format: int32 */
+            shelfLifeMonths: number;
+            /** Format: int32 */
+            weightGrams: number;
+        };
+        SkuPatch: {
+            barcode?: string | null;
+            coldChain?: boolean | null;
+            /** Format: int64 */
+            mrpPaise?: number | null;
+            name?: string | null;
+            packSize?: string | null;
+            /** Format: int64 */
+            sellingPricePaise?: number | null;
+            /** Format: int32 */
+            shelfLifeMonths?: number | null;
+            /** @enum {string|null} */
+            status?: "ACTIVE" | "REJECTED" | "INACTIVE" | null;
+            /** Format: int32 */
+            weightGrams?: number | null;
+        };
+        SkuView: {
+            barcode: string;
+            /** Format: uuid */
+            brandId: string;
+            coldChain: boolean;
+            /** Format: uuid */
+            id: string;
+            imageUrls: string[];
+            /** Format: int64 */
+            mrpPaise: number;
+            name: string;
+            packSize: string;
+            /** Format: int64 */
+            sellingPricePaise: number;
+            /** Format: int32 */
+            shelfLifeMonths: number;
+            /** @enum {string} */
+            status: "ACTIVE" | "REJECTED" | "INACTIVE";
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int32 */
+            weightGrams: number;
+        };
+        StaffSsoBody: {
+            idToken: string;
+            /** @enum {string} */
+            provider: "GOOGLE" | "MICROSOFT" | "DEV";
+        };
+        StockistApplicationBody: {
+            address: string;
+            /** Format: uuid */
+            cityId: string;
+            displayName: string;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            preferredLanguage?: string;
+            storagePoint?: string | null;
+        };
+        StockistApplicationView: {
+            address: string;
+            /** Format: date-time */
+            appliedAt: string;
+            /** Format: date-time */
+            approvedAt?: string | null;
+            /** Format: int32 */
+            approvedChecks: number;
+            /** Format: uuid */
+            areaId: string;
+            areaName?: string | null;
+            canApprove: boolean;
+            checks: components["schemas"]["CheckView"][];
+            /** Format: uuid */
+            cityId: string;
+            displayName: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            phone: string;
+            preferredLanguage: string;
+            /** @enum {string} */
+            status: "APPLIED" | "APPROVED" | "SUSPENDED" | "REJECTED";
+            statusReason?: string | null;
+            storagePoint?: string | null;
+            /** Format: int32 */
+            totalChecks: number;
+        };
+        StorefrontBody: {
+            /** Format: int64 */
+            absorbAbovePaise?: number | null;
+            accentColour?: string | null;
+            deliveryFeePolicy?: string;
+            font?: string;
+            packingLabelNote?: string | null;
+            primaryColour: string;
+            slug?: string | null;
+            story?: string | null;
+        };
+        StorefrontPage: {
+            /** Format: int64 */
+            absorbAbovePaise?: number | null;
+            bannerUrl?: string | null;
+            /** Format: uuid */
+            brandId: string;
+            deliveryFeePolicy: string;
+            displayName: string;
+            logoUrl?: string | null;
+            products: components["schemas"]["StorefrontProduct"][];
+            slug: string;
+            story?: string | null;
+            theme: components["schemas"]["ThemeView"];
+        };
+        StorefrontProduct: {
+            /** Format: uuid */
+            id: string;
+            imageUrls: string[];
+            /** Format: int64 */
+            mrpPaise: number;
+            name: string;
+            packSize: string;
+            /** Format: int64 */
+            sellingPricePaise: number;
+        };
+        StorefrontSettingsView: {
+            /** Format: int64 */
+            absorbAbovePaise?: number | null;
+            bannerUrl?: string | null;
+            /** Format: uuid */
+            brandId: string;
+            contrast?: components["schemas"]["ContrastCheck"] | null;
+            deliveryFeePolicy: string;
+            logoUrl?: string | null;
+            packingLabelNote?: string | null;
+            slug: string;
+            story?: string | null;
+            theme: components["schemas"]["ThemeView"];
+        };
         SystemStatus: {
             data: {
                 [key: string]: number;
             };
             status: string;
         };
+        ThemeView: {
+            accentColour?: string | null;
+            font: string;
+            primaryColour?: string | null;
+            tokens: {
+                [key: string]: string;
+            };
+            /** Format: int32 */
+            version?: number | null;
+        };
+        TokenResponse: {
+            /** Format: uuid */
+            brandId?: string | null;
+            /** Format: uuid */
+            cityId?: string | null;
+            /** Format: date-time */
+            expiresAt: string;
+            roles: string[];
+            /** Format: uuid */
+            stockistId?: string | null;
+            token: string;
+            /** Format: uuid */
+            userId: string;
+        };
         UpdateSettingRequest: {
             /** Format: uuid */
             cityId?: string | null;
             reason: string;
             value?: string | null;
+        };
+        VerificationBody: {
+            /** @enum {string|null} */
+            check?: "ID_PROOF" | "ADDRESS_PROOF" | "POLICE_VERIFICATION" | "SOCIETY_NOC" | "FSSAI_REGISTRATION" | null;
+            /** @enum {string} */
+            decision: "APPROVE" | "REJECT" | "SUSPEND" | "REACTIVATE";
+            reason: string;
         };
     };
     responses: never;
@@ -90,7 +875,552 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    requestOtp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OtpRequestBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OtpRequested"];
+                };
+            };
+        };
+    };
+    verifyOtp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OtpVerifyBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TokenResponse"];
+                };
+            };
+        };
+    };
+    refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TokenResponse"];
+                };
+            };
+        };
+    };
+    staffSso: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffSsoBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TokenResponse"];
+                };
+            };
+        };
+    };
+    list_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BrandUserView"][];
+                };
+            };
+        };
+    };
+    invite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteBody"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BrandUserView"];
+                };
+            };
+        };
+    };
+    queue_1: {
+        parameters: {
+            query?: {
+                status?: ("PENDING" | "VERIFIED" | "REJECTED" | "SUSPENDED")[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BrandView"][];
+                };
+            };
+        };
+    };
+    signUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandSignUpBody"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BrandView"];
+                };
+            };
+        };
+    };
     list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SkuView"][];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkuBody"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SkuView"];
+                };
+            };
+        };
+    };
+    settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorefrontSettingsView"];
+                };
+            };
+        };
+    };
+    save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorefrontBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorefrontSettingsView"];
+                };
+            };
+        };
+    };
+    banner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorefrontSettingsView"];
+                };
+            };
+        };
+    };
+    logo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LogoUploadView"];
+                };
+            };
+        };
+    };
+    brand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BrandView"];
+                };
+            };
+        };
+    };
+    document_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                check: "GST_REGISTRATION" | "FSSAI_LICENCE" | "BANK_ACCOUNT";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    upload_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                check: "GST_REGISTRATION" | "FSSAI_LICENCE" | "BANK_ACCOUNT";
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BrandView"];
+                };
+            };
+        };
+    };
+    changePlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanChangeBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BrandView"];
+                };
+            };
+        };
+    };
+    decide_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandVerificationBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BrandView"];
+                };
+            };
+        };
+    };
+    image: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    list_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CityView"][];
+                };
+            };
+        };
+    };
+    me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeView"];
+                };
+            };
+        };
+    };
+    plans: {
+        parameters: {
+            query?: {
+                cityId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanView"][];
+                };
+            };
+        };
+    };
+    list_1: {
         parameters: {
             query?: {
                 cityId?: string;
@@ -134,6 +1464,230 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SettingView"];
+                };
+            };
+        };
+    };
+    update_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkuPatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SkuView"];
+                };
+            };
+        };
+    };
+    addImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SkuView"];
+                };
+            };
+        };
+    };
+    queue: {
+        parameters: {
+            query?: {
+                status?: ("APPLIED" | "APPROVED" | "SUSPENDED" | "REJECTED")[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockistApplicationView"][];
+                };
+            };
+        };
+    };
+    apply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockistApplicationBody"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockistApplicationView"];
+                };
+            };
+        };
+    };
+    application: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockistApplicationView"];
+                };
+            };
+        };
+    };
+    document: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                check: "ID_PROOF" | "ADDRESS_PROOF" | "POLICE_VERIFICATION" | "SOCIETY_NOC" | "FSSAI_REGISTRATION";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                check: "ID_PROOF" | "ADDRESS_PROOF" | "POLICE_VERIFICATION" | "SOCIETY_NOC" | "FSSAI_REGISTRATION";
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockistApplicationView"];
+                };
+            };
+        };
+    };
+    decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerificationBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockistApplicationView"];
+                };
+            };
+        };
+    };
+    page: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorefrontPage"];
                 };
             };
         };

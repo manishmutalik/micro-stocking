@@ -1,0 +1,90 @@
+// The two plans and their current prices, for brand sign-up (B2) and billing.
+// Module: catalogue (module 2). Prices come from Business settings, never code.
+
+package com.microstock.catalogue.application
+
+import com.microstock.catalogue.api.BrandPlan
+import com.microstock.catalogue.api.BrandSummary
+import com.microstock.catalogue.api.CatalogueApi
+import com.microstock.catalogue.api.SkuSummary
+import com.microstock.catalogue.infrastructure.JdbcBrands
+import com.microstock.catalogue.infrastructure.JdbcSkus
+import com.microstock.shared.api.ids.BrandId
+import com.microstock.shared.api.ids.CityId
+import com.microstock.shared.api.ids.SkuId
+import com.microstock.shared.api.settings.SettingKey
+import com.microstock.shared.api.settings.SettingsService
+import org.springframework.stereotype.Service
+
+/**
+ * One plan's prices. Money in paise, percentages in basis points.
+ *
+ * @property perOrderFeePaise `plan.storefront.pickFee` or `plan.fulfil.fulfilmentFee`
+ * @property firstMonthFree PAY-03: Storefront brands get the first month free
+ */
+data class PlanView(
+    val plan: BrandPlan,
+    val monthlyFeePaise: Long,
+    val commissionBps: Int,
+    val perOrderFeePaise: Long,
+    val deliveryFeePerOrderPaise: Long,
+    val firstMonthFree: Boolean,
+)
+
+/** Reads plan prices from Business settings. */
+@Service
+class PlanCatalogue(
+    private val settings: SettingsService,
+) {
+    /** Both plans with the prices in force for [cityId] (city overrides win). */
+    fun plans(cityId: CityId?): List<PlanView> {
+        val delivery = settings.money(SettingKey.FEES_DELIVERY_PER_ORDER, cityId).paise
+        return listOf(
+            PlanView(
+                BrandPlan.STOREFRONT,
+                settings.money(SettingKey.PLAN_STOREFRONT_MONTHLY_FEE, cityId).paise,
+                settings.percent(SettingKey.PLAN_STOREFRONT_COMMISSION_PCT, cityId).value,
+                settings.money(SettingKey.PLAN_STOREFRONT_PICK_FEE, cityId).paise,
+                delivery,
+                firstMonthFree = true,
+            ),
+            PlanView(
+                BrandPlan.FULFIL,
+                settings.money(SettingKey.PLAN_FULFIL_MONTHLY_FEE, cityId).paise,
+                settings.percent(SettingKey.PLAN_FULFIL_COMMISSION_PCT, cityId).value,
+                settings.money(SettingKey.PLAN_FULFIL_FULFILMENT_FEE, cityId).paise,
+                delivery,
+                firstMonthFree = false,
+            ),
+        )
+    }
+}
+
+/** Implementation of [CatalogueApi] for other modules. */
+@Service
+class CatalogueFacade(
+    private val brands: JdbcBrands,
+    private val skus: JdbcSkus,
+) : CatalogueApi {
+    override fun brand(id: BrandId): BrandSummary? =
+        brands
+            .find(
+                id,
+            )?.let { BrandSummary(it.id, it.cityId, it.displayName, it.slug, it.plan, it.status, it.pendingPlan, it.pendingPlanFrom) }
+
+    override fun sku(id: SkuId): SkuSummary? =
+        skus.find(id)?.let {
+            SkuSummary(
+                it.id,
+                it.brandId,
+                it.cityId,
+                it.name,
+                it.packSize,
+                it.mrp,
+                it.sellingPrice,
+                it.shelfLifeMonths,
+                it.barcode,
+                it.status,
+            )
+        }
+}

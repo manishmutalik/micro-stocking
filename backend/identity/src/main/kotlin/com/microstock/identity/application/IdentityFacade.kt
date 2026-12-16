@@ -1,0 +1,43 @@
+// Implementation of the identity module's public interface (IdentityApi) for other modules.
+// Module: identity (module 1). Rules: IDN-02.
+
+package com.microstock.identity.application
+
+import com.microstock.identity.api.IdentityApi
+import com.microstock.identity.api.StockistStatus
+import com.microstock.identity.api.StockistSummary
+import com.microstock.identity.domain.StockistVerification
+import com.microstock.identity.infrastructure.JdbcStockists
+import com.microstock.shared.api.ids.BrandId
+import com.microstock.shared.api.ids.CityId
+import com.microstock.shared.api.ids.StockistId
+import com.microstock.shared.api.ids.UserId
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+
+/** Answers other modules' questions about people and stockists. */
+@Service
+class IdentityFacade(
+    private val stockists: JdbcStockists,
+    private val brandTeam: BrandTeamService,
+) : IdentityApi {
+    override fun stockist(id: StockistId): StockistSummary? =
+        stockists.find(id)?.let { StockistSummary(it.id, it.cityId, it.areaId, it.displayName, it.status) }
+
+    // IDN-02: both the status and the five checks are verified, so even a status set by hand in the
+    // database can't make a stockist with an unapproved check assignable.
+    @Transactional(readOnly = true)
+    override fun isStockistAssignable(id: StockistId): Boolean {
+        val row = stockists.find(id) ?: return false
+        if (row.status != StockistStatus.APPROVED) return false
+        return StockistVerification(stockists.documents(id).associate { it.check to it.status }).canApprove
+    }
+
+    override fun addBrandAdmin(
+        brandId: BrandId,
+        cityId: CityId,
+        userId: UserId,
+        displayName: String,
+        email: String?,
+    ) = brandTeam.addFirstAdmin(brandId, cityId, userId, displayName, email)
+}

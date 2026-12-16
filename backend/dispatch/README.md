@@ -3,8 +3,8 @@
 **Purpose:** decide which stockist packs each order, group orders into trips, and manage cities and
 areas.
 
-**Status:** skeleton from build step 1. It owns two tables and seeds one city and one area. The rest
-of the module (availability, assignments, trips, events, DSP-01 to DSP-07) is built in step 5.
+**Status:** skeleton from build step 1, plus the city and area lookups added in step 2. The rest of
+the module (availability, assignments, trips, events, DSP-01 to DSP-07) is built in step 5.
 
 ## Data it owns (so far)
 
@@ -19,7 +19,14 @@ Pune (`PunePilotSeed.CITY_PUNE`) and one area, Baner (`PunePilotSeed.AREA_BANER`
 rectangle for local testing. It is seeded `OPEN` so later steps can place local orders; real areas
 open only under DSP-07.
 
-## Public API, events, rules
+## Public API
+
+- `GET /api/v1/cities` (public): cities with their open areas, for sign-up forms.
+- Implements the shared ports `AreaLocator` (which area covers a map point, PostGIS `ST_Covers`) and
+  `CityDirectory` (`shared.api.geo`), so identity and catalogue can look up places without depending
+  on dispatch (ADR 0013).
+
+## Events, rules
 
 None yet (step 5).
 

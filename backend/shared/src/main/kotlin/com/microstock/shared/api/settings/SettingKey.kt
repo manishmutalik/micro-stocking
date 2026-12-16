@@ -48,6 +48,9 @@ enum class SettingKey(
     TDS_STOCKIST_COMMISSION_PCT("tds.stockistCommissionPct", SettingType.PERCENT_BPS, "Payments"),
 
     // Settings named inside rules rather than in the Business settings table.
+    OTP_VALID_MINUTES("otp.validMinutes", SettingType.MINUTES, "Identity (IDN-01)"),
+    OTP_MAX_ATTEMPTS("otp.maxAttempts", SettingType.COUNT, "Identity (IDN-01)"),
+    OTP_MAX_REQUESTS_PER_HOUR("otp.maxRequestsPerHour", SettingType.COUNT, "Identity (IDN-01)"),
     SHOPIFY_STOCK_BUFFER("shopify.stockBuffer", SettingType.COUNT, "Shopify integration (SHP-04)"),
     DISPATCH_PLAN_LEAD_MINUTES(
         "dispatch.planLeadMinutes",
