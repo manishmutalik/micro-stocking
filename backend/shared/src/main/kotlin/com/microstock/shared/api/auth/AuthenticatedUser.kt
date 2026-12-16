@@ -29,6 +29,18 @@ data class AuthenticatedUser(
     /** True if the user has [role]; admins also count as ops (OPS-02). */
     fun hasRole(role: Role): Boolean = role in roles || (role == Role.OPS && Role.ADMIN in roles)
 
+    /**
+     * IDN-03: whether this user may see or change brand [brand]'s data. Ops and admins may (they
+     * run approvals); a brand user only for the brand in their token. Everyone else may not.
+     */
+    fun canAccessBrand(brand: BrandId): Boolean = hasRole(Role.OPS) || (Role.BRAND_USER in roles && brandId == brand)
+
+    /**
+     * IDN-03: whether this user may see stockist [stockist]'s data. Ops and admins may; a stockist
+     * only their own profile.
+     */
+    fun canAccessStockist(stockist: StockistId): Boolean = hasRole(Role.OPS) || (Role.STOCKIST in roles && stockistId == stockist)
+
     /** Text used in audit entries, e.g. `user:0190…(admin)`. */
     fun auditLabel(): String = "user:$userId(${roles.joinToString(",") { it.claimValue }})"
 }

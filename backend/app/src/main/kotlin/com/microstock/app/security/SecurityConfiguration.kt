@@ -6,6 +6,7 @@ package com.microstock.app.security
 import com.microstock.shared.api.auth.CurrentUser
 import com.microstock.shared.api.auth.Role
 import com.microstock.shared.api.errors.ErrorCode
+import com.microstock.shared.api.web.PublicEndpoints
 import com.microstock.shared.infrastructure.auth.JwtTokenService
 import com.microstock.shared.web.ApiErrors
 import jakarta.servlet.http.HttpServletResponse
@@ -26,11 +27,15 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.web.SecurityFilterChain
 import tools.jackson.databind.ObjectMapper
 
-/** Configures Spring Security. Public paths are listed in [PUBLIC_PATHS]; everything else needs a token. */
+/**
+ * Configures Spring Security. Public paths are [PUBLIC_PATHS] plus each module's [PublicEndpoints];
+ * everything else needs a token.
+ */
 @Configuration
 @EnableMethodSecurity
 class SecurityConfiguration(
     private val objectMapper: ObjectMapper,
+    private val modulePublicEndpoints: List<PublicEndpoints>,
 ) {
     /** The filter chain: no sessions, no CSRF (no cookies are used), JWT bearer tokens. */
     @Bean
@@ -43,6 +48,8 @@ class SecurityConfiguration(
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests {
                 it.requestMatchers(*PUBLIC_PATHS).permitAll()
+                // Each module declares its own public endpoints (sign-in, public Storefront pages).
+                modulePublicEndpoints.flatMap { e -> e.paths }.forEach { path -> it.requestMatchers(path).permitAll() }
                 it.anyRequest().authenticated()
             }.oauth2ResourceServer { rs ->
                 rs.jwt { jwt -> jwt.decoder(jwtDecoder).jwtAuthenticationConverter(RolesClaimConverter()) }

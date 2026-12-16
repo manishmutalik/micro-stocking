@@ -13,6 +13,11 @@ spring:
       port: ${REDIS_PORT:6379}
   flyway:
     enabled: false # each module is migrated by ModuleMigrator with its own history table
+  servlet:
+    multipart:
+      # Document photos and scans from phones; technical limit, not a business rule.
+      max-file-size: 10MB
+      max-request-size: 12MB
   jackson:
     default-property-inclusion: always
 
@@ -47,7 +52,25 @@ microstock:
     in-progress-lease: 2m
   settings:
     cache-ttl: 30s
+  documents:
+    # AES-256 key (base64) for documents at rest (IDN-04). Real environments set it from a secret store.
+    encryption-key: ${MICROSTOCK_DOCUMENTS_ENCRYPTION_KEY:}
+    key-version: v1
   seed:
     enabled: false
   dev:
     token-endpoint-enabled: false
+  identity:
+    otp:
+      dev-echo: false
+    sso:
+      dev-enabled: false
+      google:
+        client-id: ${MICROSTOCK_SSO_GOOGLE_CLIENT_ID:}
+        hosted-domains: ${MICROSTOCK_SSO_GOOGLE_HOSTED_DOMAINS:}
+      microsoft:
+        client-id: ${MICROSTOCK_SSO_MICROSOFT_CLIENT_ID:}
+        tenant-id: ${MICROSTOCK_SSO_MICROSOFT_TENANT_ID:}
+  catalogue:
+    # Local folder for images until the S3 bucket exists (see catalogue README).
+    storage-dir: ${MICROSTOCK_CATALOGUE_STORAGE_DIR:${java.io.tmpdir}/microstock-objects}

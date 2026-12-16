@@ -1,0 +1,64 @@
+// Public interface of the identity module (module 1). Other modules call identity only through
+// this file and the types next to it. Rules: IDN-02 (only approved stockists get stock or orders).
+
+package com.microstock.identity.api
+
+import com.microstock.shared.api.ids.AreaId
+import com.microstock.shared.api.ids.BrandId
+import com.microstock.shared.api.ids.CityId
+import com.microstock.shared.api.ids.StockistId
+import com.microstock.shared.api.ids.UserId
+
+/** What other modules may ask identity. */
+interface IdentityApi {
+    /** A stockist's public facts, or null if there is no such stockist. */
+    fun stockist(id: StockistId): StockistSummary?
+
+    /**
+     * IDN-02: true only when every verification check is approved and the stockist is active
+     * (`APPROVED`, not suspended). Inventory and dispatch must ask this before assigning stock or orders.
+     */
+    fun isStockistAssignable(id: StockistId): Boolean
+
+    /**
+     * Makes [userId] the first admin of a newly created brand, so they can manage it in the brand
+     * portal. Called by catalogue inside its brand sign-up transaction; publishes `BrandUserAdded`.
+     *
+     * @throws com.microstock.shared.api.errors.DomainException with CONFLICT if the user already belongs to a brand
+     */
+    fun addBrandAdmin(
+        brandId: BrandId,
+        cityId: CityId,
+        userId: UserId,
+        displayName: String,
+        email: String?,
+    )
+}
+
+/** Stockist status. `APPLIED` until all five checks pass and ops approve (IDN-02). */
+enum class StockistStatus { APPLIED, APPROVED, SUSPENDED, REJECTED }
+
+/** A stockist as other modules see it: no documents, no personal details beyond the name. */
+data class StockistSummary(
+    val id: StockistId,
+    val cityId: CityId,
+    val areaId: AreaId,
+    val displayName: String,
+    val status: StockistStatus,
+)
+
+/**
+ * The five verification checks of IDN-02. Each needs an approved document before a stockist may
+ * hold stock or pack orders.
+ *
+ * @property label plain-English name shown in the apps
+ */
+enum class StockistCheck(
+    val label: String,
+) {
+    ID_PROOF("ID proof"),
+    ADDRESS_PROOF("Address proof"),
+    POLICE_VERIFICATION("Police verification"),
+    SOCIETY_NOC("Society NOC"),
+    FSSAI_REGISTRATION("FSSAI registration"),
+}

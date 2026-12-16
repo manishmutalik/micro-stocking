@@ -1,9 +1,18 @@
 microstock:
   auth:
     jwt-secret: test-only-secret-0123456789-0123456789
+  documents:
+    encryption-key: e8gDUPlfUn9xkFS2dKXx1WFiwORYGZTdldxOFOMahJs=
   seed:
     enabled: true
   dev:
     token-endpoint-enabled: false
+  identity:
+    otp:
+      dev-echo: true # tests read the OTP from the response
+    sso:
+      dev-enabled: true # tests sign staff in with dev:<email> tokens; real providers are unit-tested
+  catalogue:
+    storage-dir: build/test-objects
   outbox:
     relay-interval: 1h

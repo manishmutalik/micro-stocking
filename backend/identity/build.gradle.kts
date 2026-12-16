@@ -1,5 +1,5 @@
-// Module identity. Step 1 ships only its first tables and local seed data; the full module follows
-// in its build step (see README.md). Talks to other modules only through their `api` packages.
+// Module identity (module 1): OTP sign-in, staff SSO, brand users and stockist verification.
+// Talks to other modules only through their `api` packages and the shared ports.
 
 plugins {
     `java-library`
@@ -8,4 +8,8 @@ plugins {
 dependencies {
     implementation(project(":shared"))
     runtimeOnly("org.postgresql:postgresql")
+
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("com.nimbusds:nimbus-jose-jwt")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }

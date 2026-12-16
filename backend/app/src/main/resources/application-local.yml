@@ -3,7 +3,15 @@ microstock:
   auth:
     # Local-only signing key. Real environments set MICROSTOCK_AUTH_JWT_SECRET from a secret store.
     jwt-secret: ${MICROSTOCK_AUTH_JWT_SECRET:local-dev-only-secret-change-me-0123456789}
+  documents:
+    # Local-only document key. Real environments set MICROSTOCK_DOCUMENTS_ENCRYPTION_KEY.
+    encryption-key: ${MICROSTOCK_DOCUMENTS_ENCRYPTION_KEY:0YPWuv9ywGtiXP/D8FbyNOBTg+jQZKE/E4FsMn6xmDo=}
   seed:
     enabled: true
   dev:
     token-endpoint-enabled: true
+  identity:
+    otp:
+      dev-echo: true # the OTP is returned in the response and logged; SMS arrives in step 6
+    sso:
+      dev-enabled: true # ops console "dev sign-in" as a seeded staff member (ops@ / admin@microstock.example)
