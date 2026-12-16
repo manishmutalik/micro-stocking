@@ -1,0 +1,31 @@
+{
+  "name": "@microstock/ops-console",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ops console (Module 12). Next.js App Router shell from build step 1.",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3002",
+    "build": "next build",
+    "start": "next start --port 3002",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@microstock/api-client": "workspace:*",
+    "@microstock/ui": "workspace:*",
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@microstock/config": "workspace:*",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "^22",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "10.17.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3"
+  }
+}

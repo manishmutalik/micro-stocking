@@ -1,0 +1,25 @@
+{
+  "name": "micro-stocking",
+  "private": true,
+  "description": "Micro-Stocking Network monorepo: web and mobile apps, shared packages. Backend lives in backend/ (Gradle).",
+  "packageManager": "pnpm@10.0.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "docker compose up -d --build --wait && turbo run dev --parallel --filter=./apps/*",
+    "dev:apps": "turbo run dev --parallel --filter=./apps/*",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "api:generate": "pnpm --filter @microstock/api-client generate"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3",
+    "turbo": "2.11.16",
+    "typescript": "6.0.3"
+  }
+}

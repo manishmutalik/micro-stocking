@@ -1,0 +1,24 @@
+{
+  "name": "@microstock/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript client generated from the backend's OpenAPI spec (openapi.json).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "openapi-typescript openapi.json -o src/schema.d.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "openapi-fetch": "0.17.0"
+  },
+  "devDependencies": {
+    "@microstock/config": "workspace:*",
+    "eslint": "10.17.0",
+    "openapi-typescript": "7.13.0",
+    "typescript": "6.0.3"
+  }
+}

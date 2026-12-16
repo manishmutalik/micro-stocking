@@ -1,0 +1,15 @@
+# detekt rules for the backend. Builds on detekt's defaults; only deviations are listed here,
+# each with the reason.
+complexity:
+  LongMethod:
+    # Coding standards: "aim for under 40 lines" per function.
+    allowedLines: 40
+  TooManyFunctions:
+    # Value types such as Money expose many small operators by design.
+    active: false
+style:
+  MagicNumber:
+    # Business numbers must come from Business settings; tests and SQL fixtures are exempt.
+    excludes: ['**/test/**', '**/seed/**']
+  MaxLineLength:
+    maxLineLength: 140

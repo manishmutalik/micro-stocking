@@ -1,0 +1,8 @@
+spring:
+  flyway:
+    enabled: false
+microstock:
+  auth:
+    jwt-secret: test-only-secret-0123456789-0123456789
+  outbox:
+    relay-interval: 1h # tests call the relay directly

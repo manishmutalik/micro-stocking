@@ -1,0 +1,9 @@
+/* Ops console: Tailwind v4 with the shared design tokens from @microstock/ui. */
+@import "tailwindcss";
+@import "@microstock/ui/theme.css";
+@source "../../../packages/ui/src";
+
+body {
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+}

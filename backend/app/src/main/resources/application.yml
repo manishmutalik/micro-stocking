@@ -1,0 +1,53 @@
+# Backend configuration. Business numbers (prices, limits, thresholds) are NOT configured here:
+# they live in the `settings` table. This file holds only technical settings.
+spring:
+  application:
+    name: microstock-backend
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/microstock}
+    username: ${DATABASE_USER:microstock}
+    password: ${DATABASE_PASSWORD:microstock}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  flyway:
+    enabled: false # each module is migrated by ModuleMigrator with its own history table
+  jackson:
+    default-property-inclusion: always
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  # Stable key order so the exported spec (packages/api-client/openapi.json) only changes when the API does.
+  writer-with-order-by-keys: true
+
+microstock:
+  auth:
+    jwt-secret: ${MICROSTOCK_AUTH_JWT_SECRET:}
+    issuer: microstock
+    token-ttl: 12h
+  outbox:
+    relay-interval: 1s
+    batch-size: 100
+  idempotency:
+    in-progress-lease: 2m
+  settings:
+    cache-ttl: 30s
+  seed:
+    enabled: false
+  dev:
+    token-endpoint-enabled: false

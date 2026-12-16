@@ -1,0 +1,10 @@
+backend/
+node_modules/
+.next/
+dist/
+pnpm-lock.yaml
+packages/api-client/openapi.json
+packages/api-client/src/schema.d.ts
+docs/handover.md
+docs/design/
+packages/ui/src/theme.css

@@ -1,0 +1,82 @@
+# Local services for the Micro-Stocking Network. `docker compose up` (or `pnpm dev`, which also
+# starts the web apps) gives you Postgres with PostGIS, Redis, a fake carrier, a fake payment
+# gateway and the backend with seed data (1 city, 1 area, 3 stockists, 3 brands, 20 SKUs).
+name: microstock
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: microstock
+      POSTGRES_USER: microstock
+      POSTGRES_PASSWORD: microstock
+    ports: ["5432:5432"]
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U microstock -d microstock"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  fake-carrier:
+    build: ./tools/fake-carrier
+    environment:
+      PORT: "4010"
+      # Webhook receiver arrives with the delivery module (build step 5); until then sends are logged.
+      FAKE_CARRIER_WEBHOOK_URL: http://backend:8080/api/v1/carriers/fake/webhook
+      FAKE_CARRIER_WEBHOOK_SECRET: local-fake-carrier-secret
+    ports: ["4010:4010"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4010/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  fake-payment:
+    build: ./tools/fake-payment
+    environment:
+      PORT: "4020"
+      # Webhook receiver arrives with the payments module (build step 4); until then sends are logged.
+      FAKE_PAYMENT_WEBHOOK_URL: http://backend:8080/api/v1/payments/fake/webhook
+      FAKE_PAYMENT_WEBHOOK_SECRET: local-fake-payment-secret
+    ports: ["4020:4020"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4020/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DATABASE_URL: jdbc:postgresql://postgres:5432/microstock
+      DATABASE_USER: microstock
+      DATABASE_PASSWORD: microstock
+      REDIS_HOST: redis
+      FAKE_CARRIER_URL: http://fake-carrier:4010
+      FAKE_PAYMENT_URL: http://fake-payment:4020
+    ports: ["8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      fake-carrier: { condition: service_healthy }
+      fake-payment: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health/readiness || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 20s
+
+volumes:
+  postgres-data:
