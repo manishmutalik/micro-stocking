@@ -1,0 +1,21 @@
+# Node
+node_modules/
+.next/
+dist/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+.expo/
+# Gradle / JVM
+backend/.gradle/
+backend/**/build/
+.kotlin/
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+# Env
+.env
+.env.*
+!.env.example

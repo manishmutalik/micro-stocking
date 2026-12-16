@@ -1,0 +1,9 @@
+# Local development (docker compose / `./gradlew bootRun --args='--spring.profiles.active=local'`).
+microstock:
+  auth:
+    # Local-only signing key. Real environments set MICROSTOCK_AUTH_JWT_SECRET from a secret store.
+    jwt-secret: ${MICROSTOCK_AUTH_JWT_SECRET:local-dev-only-secret-change-me-0123456789}
+  seed:
+    enabled: true
+  dev:
+    token-endpoint-enabled: true

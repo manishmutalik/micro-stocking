@@ -1,0 +1,15 @@
+# Open decisions
+
+The handover lists choices the code must not guess. Each is built so it can be switched by setting
+or interface, marked `TODO(decision: ...)` in code, and waits for an answer.
+
+| Decision                                                                        | How the code waits                                                                                | Status                       |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Who collects Storefront payments (network account or each brand's own) (PAY-07) | `PaymentGateway` interface with both modes behind a setting (step 4); the fake gateway is generic | Open                         |
+| GST treatment as a possible e-commerce operator                                 | Tax lines as separate ledger accounts, no tax logic hard-coded (step 4/8)                         | Open                         |
+| Final prices for plans, fees and stockist pay                                   | Seeded starting values in `settings`; never in code                                               | Open (seeded values in use)  |
+| Auto-reship value limit (ORD-07)                                                | `support.autoReshipLimit` seeded **unset**; auto-reship off while unset                           | Open                         |
+| Write-off approval limit (OPS-02)                                               | `ops.writeOffApprovalLimit` seeded **unset**; every write-off needs admin approval while unset    | Open                         |
+| Which carriers grant API access, and when (DLV-05)                              | Manual booking recorded through the adapter; fake carrier for development                         | Open                         |
+| Shopify app listing: public or custom per brand                                 | Built as a public app; installation method decided later                                          | Open                         |
+| Starting value for `dispatch.planLeadMinutes` (DSP-04)                          | Named in DSP-04 without a value; seeded **unset**. Needed before step 5                           | **New question from step 1** |

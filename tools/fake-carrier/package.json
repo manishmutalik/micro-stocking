@@ -1,0 +1,20 @@
+{
+  "name": "@microstock/fake-carrier",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local fake-carrier server used by docker compose and backend tests. No dependencies; runs TypeScript directly on Node 22.18+.",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/main.ts",
+    "start": "node src/main.ts",
+    "test": "node --test test/*.test.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@microstock/config": "workspace:*",
+    "@types/node": "^22",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3"
+  }
+}

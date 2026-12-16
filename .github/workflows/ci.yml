@@ -1,0 +1,71 @@
+# CI: lint, test and build every module and app on each pull request (handover, module 0).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  backend:
+    name: Backend (ktlint, detekt, tests, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Lint
+        run: ./gradlew ktlintCheck detekt --continue
+      - name: Test (unit + Testcontainers integration)
+        run: ./gradlew test
+      - name: Build
+        run: ./gradlew build -x test
+      - name: OpenAPI spec is committed and up to date
+        run: git diff --exit-code ../packages/api-client/openapi.json
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: backend-test-reports
+          path: backend/**/build/reports/tests/
+
+  web:
+    name: Web, mobile and tools (lint, typecheck, tests, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Formatting
+        run: pnpm format:check
+      - name: Generated files are up to date (API client, design tokens)
+        run: |
+          pnpm api:generate
+          pnpm --filter @microstock/ui generate:theme
+          git diff --exit-code packages/api-client/src/schema.d.ts packages/ui/src/theme.css
+      - run: pnpm turbo run lint typecheck test build
+
+  local-setup:
+    name: Docker compose builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose config --quiet
+      - run: docker compose build

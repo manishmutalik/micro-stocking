@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Micro Stockist",
+    "slug": "microstock-stockist",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "platforms": ["android", "ios", "web"],
+    "android": { "package": "com.microstock.stockist" },
+    "web": { "bundler": "metro" }
+  }
+}
