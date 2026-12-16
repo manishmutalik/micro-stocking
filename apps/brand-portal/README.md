@@ -2,21 +2,24 @@
 
 The self-serve web app where brands sign up, manage products and stock, and see orders and statements.
 
-**Status:** build step 1 shell. It starts, uses the shared design system (`@microstock/ui`), and
-shows whether the backend is reachable with its seed data. The features listed in the handover's
-Module 11 section arrive in steps 2, 3, 7 and 8.
+**Status:** phone sign-in and the `onboarding` feature (sign-up, documents, plan choice, verification
+status) are built (step 2). The catalogue, storefront, stock, orders, billing and team features
+arrive in later steps.
 
 **Stack:** Next.js (App Router), TypeScript (strict), Tailwind CSS v4 with the shared tokens,
-generated `@microstock/api-client`.
+generated `@microstock/api-client`, React Hook Form with Zod.
 
 ## Layout
 
 One folder per feature under `features/`, with its components, hooks and API calls together.
 
-| Folder                    | What                                 |
-| ------------------------- | ------------------------------------ |
-| `app/`                    | Routes (App Router)                  |
-| `features/system-status/` | Backend status card on the home page |
+| Folder                    | What                                                             |
+| ------------------------- | ---------------------------------------------------------------- |
+| `app/`                    | Routes (App Router)                                              |
+| `features/system-status/` | Backend status card on the home page                             |
+| `features/auth/`          | Phone OTP sign-in (brand users sign in like stockists, ADR 0013) |
+| `features/onboarding/`    | Sign-up wizard (design B2) and verification status               |
+| `lib/session.ts`          | Token in an httpOnly cookie; typed backend client                |
 
 ## Run
 
@@ -24,7 +27,24 @@ One folder per feature under `features/`, with its components, hooks and API cal
 pnpm --filter @microstock/brand-portal dev   # http://localhost:3001
 ```
 
-Set `BACKEND_URL` if the backend is not on `http://localhost:8080`.
+| Variable         | What                                                                        |
+| ---------------- | --------------------------------------------------------------------------- |
+| `BACKEND_URL`    | Backend base URL (default `http://localhost:8080`)                          |
+| `STOREFRONT_URL` | Public Storefront base for the store link (default `http://localhost:3000`) |
+
+In local development the backend echoes the OTP, and the sign-in form shows it (no SMS until step 6).
+
+## Onboarding (design B2)
+
+1. `/sign-in`: mobile number and code. A phone with a brand goes to `/onboarding`; a new one to `/sign-up`.
+2. `/sign-up`: Business details → Documents → Plan. The form checks GSTIN, FSSAI, IFSC and account
+   number formats with the same messages as the backend (BRP-04). Answers are kept in the browser while
+   typing, except the bank account number. Plan prices come from `GET /api/v1/plans` (Business settings);
+   the plan descriptions use only facts from the handover.
+3. Submit creates the brand (`POST /api/v1/brands`), refreshes the token so it carries the brand, and
+   uploads the three documents.
+4. `/onboarding`: the three checks with their status, reasons for rejections with a re-upload button,
+   and the store link once ops verify the brand (CAT-02).
 
 ## Checks
 
