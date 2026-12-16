@@ -6,9 +6,9 @@ Kotlin + Spring Boot modular monolith (decision [0001](../docs/decisions/0001-mo
 | --- | --- | --- |
 | [`shared`](shared/README.md) | 0: money, IDs, errors, outbox, idempotency, audit, settings, auth | Built (step 1) |
 | [`app`](app/README.md) | Entry point: wiring, security, seed runner, status endpoint | Built (step 1) |
-| [`identity`](identity/README.md) | 1: identity and access | Skeleton (tables + seed); step 2 |
-| [`catalogue`](catalogue/README.md) | 2: brands and products | Skeleton (tables + seed); step 2 |
-| [`dispatch`](dispatch/README.md) | 5: routing and dispatch | Skeleton (tables + seed); step 5 |
+| [`identity`](identity/README.md) | 1: identity and access | Built (step 2) |
+| [`catalogue`](catalogue/README.md) | 2: brands and products | Built (step 2) |
+| [`dispatch`](dispatch/README.md) | 5: routing and dispatch | Cities, areas and geo lookups (step 2); rest in step 5 |
 
 Other modules (inventory, orders, delivery, payments, notifications, integration-shopify, reporting)
 are added as Gradle projects in their build step.

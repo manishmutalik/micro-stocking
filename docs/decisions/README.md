@@ -18,5 +18,7 @@ A decision is changed by adding a new record that supersedes the old one, never 
 | [0010](0010-early-module-skeletons-for-seed-data.md) | Seed data lives in the module that owns it, so step 1 adds skeletons  | Accepted |
 | [0011](0011-design-tokens.md)                        | Design tokens come from the Stitch design system file                 | Accepted |
 | [0012](0012-toolchain-versions.md)                   | Toolchain versions chosen in step 1                                   | Accepted |
+| [0013](0013-identity-sign-in.md)                     | Brand users sign in with OTP; shared geography ports                  | Accepted |
+| [0014](0014-documents-and-images.md)                 | Documents encrypted in Postgres; images behind object storage         | Accepted |
 
 Template: copy [`template.md`](template.md).

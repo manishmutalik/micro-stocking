@@ -17,7 +17,10 @@ Business modules may use **only** `com.microstock.shared.api` (checked by `Modul
 | `settings` | `SettingsService`, `SettingKey` (every Business setting), `SettingType` | OPS-01, OPS-02, ORD-05 |
 | `auth` | `Role` (five roles), `AuthenticatedUser`, `CurrentUser`, `TokenIssuer` | IDN-03, OPS-02 |
 | `time` | `TimeWindow` (e.g. the same-day window) | |
-| `seed` | `SeedContributor`, `PunePilotSeed` fixed IDs | |
+| `seed` | `SeedContributor`, `PunePilotSeed` fixed IDs, `SampleDocument` placeholder images | |
+| `crypto` | `DocumentCipher` (AES-256-GCM, key from `microstock.documents.encryption-key`) | IDN-04 |
+| `geo` | `GeoPoint`, `AreaLocator`, `CityDirectory` ports (implemented by dispatch) | |
+| `web` | `PublicEndpoints`: paths a module serves without a token | |
 | `modules` | `ModuleMigrations` | |
 
 ## Data it owns
