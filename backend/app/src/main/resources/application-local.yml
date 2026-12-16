@@ -15,3 +15,5 @@ microstock:
       dev-echo: true # the OTP is returned in the response and logged; SMS arrives in step 6
     sso:
       dev-enabled: true # ops console "dev sign-in" as a seeded staff member (ops@ / admin@microstock.example)
+  web:
+    cors-allowed-origins: http://localhost:8081 # the stockist app's Expo web build
