@@ -68,4 +68,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker compose config --quiet
-      - run: docker compose build
+      # Maven Central sometimes rate-limits shared runners (HTTP 429). Layers that already built are
+      # reused, so the second try only redoes the step that failed.
+      - name: docker compose build
+        run: |
+          docker compose build || {
+            echo "::warning::docker compose build failed; retrying once in 60 seconds"
+            sleep 60
+            docker compose build
+          }
