@@ -21,6 +21,13 @@ interface IdentityApi {
     fun isStockistAssignable(id: StockistId): Boolean
 
     /**
+     * IDN-02: every stockist in [cityId] that may hold stock right now (approved, all five checks
+     * approved, not suspended), by name. Inventory uses it to suggest an inbound split and to group
+     * stock by area.
+     */
+    fun assignableStockists(cityId: CityId): List<StockistSummary>
+
+    /**
      * Makes [userId] the first admin of a newly created brand, so they can manage it in the brand
      * portal. Called by catalogue inside its brand sign-up transaction; publishes `BrandUserAdded`.
      *

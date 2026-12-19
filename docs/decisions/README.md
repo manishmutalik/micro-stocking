@@ -20,5 +20,6 @@ A decision is changed by adding a new record that supersedes the old one, never 
 | [0012](0012-toolchain-versions.md)                   | Toolchain versions chosen in step 1                                   | Accepted |
 | [0013](0013-identity-sign-in.md)                     | Brand users sign in with OTP; shared geography ports                  | Accepted |
 | [0014](0014-documents-and-images.md)                 | Documents encrypted in Postgres; images behind object storage         | Accepted |
+| [0015](0015-inventory-ledger-and-stockist-app.md)    | Inventory ledger with a trigger; offline-first stockist app           | Accepted |
 
 Template: copy [`template.md`](template.md).

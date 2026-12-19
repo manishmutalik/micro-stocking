@@ -74,3 +74,7 @@ microstock:
   catalogue:
     # Local folder for images until the S3 bucket exists (see catalogue README).
     storage-dir: ${MICROSTOCK_CATALOGUE_STORAGE_DIR:${java.io.tmpdir}/microstock-objects}
+  inventory:
+    # Local folder for stock photos until the S3 bucket exists (see inventory README).
+    storage-dir: ${MICROSTOCK_INVENTORY_STORAGE_DIR:${java.io.tmpdir}/microstock-stock-photos}
+    reservation-expiry-interval: 30s

@@ -14,5 +14,9 @@ microstock:
       dev-enabled: true # tests sign staff in with dev:<email> tokens; real providers are unit-tested
   catalogue:
     storage-dir: build/test-objects
+  inventory:
+    storage-dir: build/test-stock-photos
+    reservation-expiry-interval: 1h # tests run the expiry job themselves
+    near-expiry-cron: "-"
   outbox:
     relay-interval: 1h

@@ -51,6 +51,20 @@ class BrandDataIsolationIT : AppIntegrationTest() {
             Triple(HttpMethod.POST, "/api/v1/brands/$otherBrand/storefront/logo", "multipart"),
             Triple(HttpMethod.POST, "/api/v1/brands/$otherBrand/storefront/banner", "multipart"),
             Triple(HttpMethod.GET, "/api/v1/brands", null),
+            // Inventory (step 3)
+            Triple(HttpMethod.GET, "/api/v1/brands/$otherBrand/stock", null),
+            Triple(HttpMethod.GET, "/api/v1/brands/$otherBrand/inbound-notes", null),
+            Triple(HttpMethod.GET, "/api/v1/brands/$otherBrand/inbound-split?skuId=$otherSku&units=24&unitsPerCarton=24", null),
+            Triple(HttpMethod.GET, "/api/v1/brands/$otherBrand/return-requests", null),
+            Triple(HttpMethod.POST, "/api/v1/brands/$otherBrand/return-requests", """{"skuId":"$otherSku","units":1,"reason":"x"}"""),
+            Triple(
+                HttpMethod.POST,
+                "/api/v1/inbound-notes",
+                """
+                {"brandId":"$otherBrand","stockistId":"${PunePilotSeed.STOCKIST_1}","lines":[{"skuId":"$otherSku","units":1,
+                 "unitsPerCarton":1,"batchNumber":"X","expiryDate":"2030-01-01"}]}
+                """.trimIndent(),
+            ),
         )
 
     @Test
@@ -85,6 +99,7 @@ class BrandDataIsolationIT : AppIntegrationTest() {
 
     private fun normalise(path: String) =
         path
+            .substringBefore("?")
             .replace(Regex("\\{[^}]+}"), "*")
             .replace(otherBrand, "*")
             .replace(otherSku, "*")
