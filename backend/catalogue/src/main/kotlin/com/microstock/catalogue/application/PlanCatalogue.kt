@@ -9,6 +9,7 @@ import com.microstock.catalogue.api.CatalogueApi
 import com.microstock.catalogue.api.SkuSummary
 import com.microstock.catalogue.infrastructure.JdbcBrands
 import com.microstock.catalogue.infrastructure.JdbcSkus
+import com.microstock.catalogue.infrastructure.SkuRow
 import com.microstock.shared.api.ids.BrandId
 import com.microstock.shared.api.ids.CityId
 import com.microstock.shared.api.ids.SkuId
@@ -72,19 +73,21 @@ class CatalogueFacade(
                 id,
             )?.let { BrandSummary(it.id, it.cityId, it.displayName, it.slug, it.plan, it.status, it.pendingPlan, it.pendingPlanFrom) }
 
-    override fun sku(id: SkuId): SkuSummary? =
-        skus.find(id)?.let {
-            SkuSummary(
-                it.id,
-                it.brandId,
-                it.cityId,
-                it.name,
-                it.packSize,
-                it.mrp,
-                it.sellingPrice,
-                it.shelfLifeMonths,
-                it.barcode,
-                it.status,
-            )
-        }
+    override fun sku(id: SkuId): SkuSummary? = skus.find(id)?.let(::summary)
+
+    override fun skusOfBrand(brandId: BrandId): List<SkuSummary> = skus.listForBrand(brandId).map(::summary)
+
+    private fun summary(it: SkuRow) =
+        SkuSummary(
+            it.id,
+            it.brandId,
+            it.cityId,
+            it.name,
+            it.packSize,
+            it.mrp,
+            it.sellingPrice,
+            it.shelfLifeMonths,
+            it.barcode,
+            it.status,
+        )
 }

@@ -33,6 +33,14 @@ class IdentityFacade(
         return StockistVerification(stockists.documents(id).associate { it.check to it.status }).canApprove
     }
 
+    @Transactional(readOnly = true)
+    override fun assignableStockists(cityId: CityId): List<StockistSummary> =
+        stockists
+            .listByStatus(listOf(StockistStatus.APPROVED))
+            .filter { it.cityId == cityId && isStockistAssignable(it.id) }
+            .map { StockistSummary(it.id, it.cityId, it.areaId, it.displayName, it.status) }
+            .sortedBy { it.displayName }
+
     override fun addBrandAdmin(
         brandId: BrandId,
         cityId: CityId,

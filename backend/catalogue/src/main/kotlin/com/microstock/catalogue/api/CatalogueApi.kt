@@ -16,6 +16,9 @@ interface CatalogueApi {
 
     /** One SKU, or null. */
     fun sku(id: SkuId): SkuSummary?
+
+    /** Every SKU of one brand (any status), by name. CAT-03 / IDN-03: never another brand's. */
+    fun skusOfBrand(brandId: BrandId): List<SkuSummary>
 }
 
 /** The two plans a brand can be on. */

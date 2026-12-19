@@ -3,22 +3,25 @@
 The only mobile app. Stockists use it to receive stock, pack orders, hand them to carrier riders
 and see their earnings.
 
-**Status:** the `apply` feature (design K7) is built, brought forward from step 3 so a stockist can
-be approved end to end in step 2. `receive` and `count` arrive in step 3, `pack` and `handover` in
-step 5. The home screen is still the step 1 shell.
+**Status:** `apply` (K7, step 2), `home`, `receive` (K2) and `count` are built (step 3). `pack` and
+`handover` arrive in step 5.
 
-**Stack:** React Native with Expo, TypeScript (strict). Expo Router, TanStack Query, an offline
-store, the camera scanner and notifications are added with the first real screens.
+**Stack:** React Native with Expo, TypeScript (strict), expo-camera for QR scanning, expo-sqlite for the
+offline store. A small screen stack in `App.tsx` stands in for Expo Router until step 5 (ADR 0015).
 
 ## Layout
 
 One folder per feature under `features/` (screens, hooks and API calls together):
 
-| Folder            | What                                                              |
-| ----------------- | ----------------------------------------------------------------- |
-| `features/home/`  | Home screen shell                                                 |
-| `features/apply/` | Phone OTP, application form, five-document checklist, status (K7) |
-| `theme.ts`        | Design system values for React Native                             |
+| Folder              | What                                                                |
+| ------------------- | ------------------------------------------------------------------- |
+| `features/home/`    | Today: deliveries to receive, stock count, upload status            |
+| `features/receive/` | Receive stock (K2): scan carton QR codes, check expiry, shelf photo |
+| `features/count/`   | Blind stock count, one item at a time (INV-08)                      |
+| `features/sync/`    | Offline store, cached deliveries and counts, upload queue (STK-01)  |
+| `features/stock/`   | Words for these screens in English, Hindi and Marathi               |
+| `features/apply/`   | Phone OTP, application form, five-document checklist, status (K7)   |
+| `theme.ts`          | Design system values for React Native                               |
 
 ## Run
 
@@ -45,6 +48,24 @@ your computer's LAN address). The backend's `local` profile allows the Expo web 
 5. Once ops approve all five checks and activate the stockist (IDN-02), the app says so and continues
    to home.
 
-The token is kept in the phone's secure storage. Offline queuing of uploads (STK-01) comes with the
-offline store in step 3. Hindi and Marathi wording needs a native speaker's check
+The token is kept in the phone's secure storage. Hindi and Marathi wording needs a native speaker's check
 (`TODO(review)` in `strings.ts`).
+
+## Receive stock (design K2)
+
+1. Home shows deliveries waiting. Open one from the brand.
+2. Point the camera at each carton's QR label, or type the code. Each carton appears with its product,
+   units and best-before date. A carton expiring too soon (INV-02) shows "Don't accept" straight away.
+3. Tap a carton to correct units, damaged units, batch or expiry.
+4. Take a photo of the stock on the shelf (INV-01), then Finish. Cartons not scanned are marked missing.
+
+## Stock count
+
+One product batch per screen with big − and + buttons. The expected number is never shown (INV-08).
+
+## Offline (STK-01)
+
+Everything is saved on the phone first (SQLite; `localStorage` on web) and uploaded by a queue that
+retries after 5 s, 15 s, 1 min and 5 min, with an `Idempotency-Key` so a retry never counts twice. Home
+shows "N items waiting to upload" and a "Try again now" button. Deliveries and the open count are cached,
+so the app works without internet.
