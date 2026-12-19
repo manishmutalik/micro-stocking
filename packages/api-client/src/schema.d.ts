@@ -148,6 +148,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/brands/{brandId}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["brandOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/brands/{brandId}/return-requests": {
         parameters: {
             query?: never;
@@ -324,6 +340,22 @@ export interface paths {
         patch: operations["update_2"];
         trace?: never;
     };
+    "/api/v1/carts/{id}/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["checkout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/carts/{id}/quote": {
         parameters: {
             query?: never;
@@ -446,6 +478,22 @@ export interface paths {
         get: operations["me"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{id}/demo-capture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["capture"];
         delete?: never;
         options?: never;
         head?: never;
@@ -772,6 +820,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/storefront/{slug}/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["saved"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/system/status": {
         parameters: {
             query?: never;
@@ -782,6 +846,70 @@ export interface paths {
         get: operations["status"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tracking/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["track"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tracking/{token}/instructions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["instructions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tracking/{token}/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["issue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tracking/{token}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reschedule"];
         delete?: never;
         options?: never;
         head?: never;
@@ -857,6 +985,25 @@ export interface components {
             sizeBytes: number;
             /** Format: date-time */
             uploadedAt: string;
+        };
+        BrandOrderView: {
+            /** Format: int64 */
+            brandDeliveryFeePaise: number;
+            customerPhoneLast4: string;
+            deliveryOption: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            itemCount: number;
+            orderNumber: string;
+            /** Format: date-time */
+            placedAt: string;
+            /** Format: date */
+            slotDate: string;
+            /** @enum {string} */
+            status: "PLACED" | "PAID" | "ASSIGNED" | "PACKED" | "PICKED_UP" | "DELIVERED" | "CANCELLED" | "FAILED_DELIVERY" | "RESCHEDULED" | "REFUNDED";
+            /** Format: int64 */
+            totalPaise: number;
         };
         BrandSignUpBody: {
             bankAccountName: string;
@@ -1031,6 +1178,28 @@ export interface components {
             /** @enum {string} */
             status: "MISSING" | "PENDING" | "APPROVED" | "REJECTED";
         };
+        CheckoutBody: {
+            building: string;
+            /** @enum {string} */
+            deliveryOption?: "SAME_DAY" | "EXPRESS";
+            flat: string;
+            instructions?: string | null;
+            landmark?: string | null;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+        };
+        CheckoutView: {
+            /** Format: date-time */
+            holdExpiresAt: string;
+            /** Format: uuid */
+            orderId: string;
+            payment: components["schemas"]["PaymentSummary"];
+            /** Format: int64 */
+            totalPaise: number;
+            trackingToken: string;
+        };
         CityView: {
             areas: components["schemas"]["AreaView"][];
             /** Format: uuid */
@@ -1057,6 +1226,9 @@ export interface components {
             label: string;
             /** @enum {string} */
             option: "SAME_DAY" | "EXPRESS";
+        };
+        DemoCaptureBody: {
+            method?: string;
         };
         DocumentInfo: {
             contentType: string;
@@ -1087,6 +1259,9 @@ export interface components {
             stockistName: string;
             /** Format: int32 */
             totalUnits: number;
+        };
+        InstructionsBody: {
+            instructions?: string;
         };
         InviteBody: {
             displayName: string;
@@ -1129,6 +1304,21 @@ export interface components {
             /** Format: uuid */
             challengeId: string;
             code: string;
+        };
+        PaymentSummary: {
+            /** Format: int64 */
+            amountPaise: number;
+            gateway: string;
+            gatewayRef: string;
+            /** Format: uuid */
+            id: string;
+            method?: string | null;
+            /** Format: uuid */
+            orderId: string;
+            /** Format: int64 */
+            refundedPaise: number;
+            /** @enum {string} */
+            status: "CREATED" | "CAPTURED" | "FAILED" | "CANCELLED";
         };
         PhotoView: {
             key: string;
@@ -1200,6 +1390,10 @@ export interface components {
             cartons: components["schemas"]["CartonReceipt"][];
             photoKey?: string | null;
         };
+        RescheduleBody: {
+            /** Format: date */
+            date: string;
+        };
         ReturnRequestInput: {
             /** Format: uuid */
             batchId?: string | null;
@@ -1231,6 +1425,19 @@ export interface components {
             stockistName?: string | null;
             /** Format: int32 */
             units: number;
+        };
+        SavedAddressView: {
+            building: string;
+            flat: string;
+            landmark?: string | null;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+        };
+        SavedCustomerView: {
+            address?: components["schemas"]["SavedAddressView"] | null;
+            phoneLast4: string;
         };
         SettingView: {
             /** Format: uuid */
@@ -1496,6 +1703,13 @@ export interface components {
             /** Format: int32 */
             version?: number | null;
         };
+        TimelineStep: {
+            /** Format: date-time */
+            at?: string | null;
+            key: string;
+            label: string;
+            state: string;
+        };
         TokenResponse: {
             /** Format: uuid */
             brandId?: string | null;
@@ -1509,6 +1723,54 @@ export interface components {
             token: string;
             /** Format: uuid */
             userId: string;
+        };
+        TrackingIssue: {
+            /** Format: date-time */
+            at: string;
+            kind: string;
+            message: string;
+            resolution: string;
+        };
+        TrackingLine: {
+            /** Format: int64 */
+            lineTotalPaise: number;
+            name: string;
+            packSize: string;
+            /** Format: int32 */
+            quantity: number;
+        };
+        TrackingView: {
+            address: string;
+            arrival: string;
+            brandName: string;
+            brandSlug: string;
+            canChange: boolean;
+            canReport: boolean;
+            /** Format: int64 */
+            deliveryFeePaise: number;
+            /** Format: int64 */
+            expressFeePaise: number;
+            headline: string;
+            instructions?: string | null;
+            issues: components["schemas"]["TrackingIssue"][];
+            /** Format: int64 */
+            itemsPaise: number;
+            lines: components["schemas"]["TrackingLine"][];
+            logoUrl?: string | null;
+            /** Format: uuid */
+            orderId: string;
+            orderNumber: string;
+            /** Format: uuid */
+            paymentId?: string | null;
+            paymentMethod?: string | null;
+            /** Format: int64 */
+            refundedPaise: number;
+            rescheduleDates: string[];
+            /** @enum {string} */
+            status: "PLACED" | "PAID" | "ASSIGNED" | "PACKED" | "PICKED_UP" | "DELIVERED" | "CANCELLED" | "FAILED_DELIVERY" | "RESCHEDULED" | "REFUNDED";
+            timeline: components["schemas"]["TimelineStep"][];
+            /** Format: int64 */
+            totalPaise: number;
         };
         TransferInput: {
             /** Format: uuid */
@@ -1780,6 +2042,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SplitSuggestion"][];
+                };
+            };
+        };
+    };
+    brandOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BrandOrderView"][];
                 };
             };
         };
@@ -2183,6 +2467,32 @@ export interface operations {
             };
         };
     };
+    checkout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutBody"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheckoutView"];
+                };
+            };
+        };
+    };
     quote: {
         parameters: {
             query?: never;
@@ -2361,6 +2671,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MeView"];
+                };
+            };
+        };
+    };
+    capture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DemoCaptureBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PaymentSummary"];
                 };
             };
         };
@@ -2892,6 +3228,28 @@ export interface operations {
             };
         };
     };
+    saved: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SavedCustomerView"];
+                };
+            };
+        };
+    };
     status: {
         parameters: {
             query?: never;
@@ -2908,6 +3266,112 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SystemStatus"];
+                };
+            };
+        };
+    };
+    track: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TrackingView"];
+                };
+            };
+        };
+    };
+    instructions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstructionsBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TrackingView"];
+                };
+            };
+        };
+    };
+    issue: {
+        parameters: {
+            query: {
+                kind: "DAMAGED" | "MISSING" | "WRONG_ITEM" | "LATE";
+                note?: string;
+            };
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    photo?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TrackingView"];
+                };
+            };
+        };
+    };
+    reschedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescheduleBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TrackingView"];
                 };
             };
         };

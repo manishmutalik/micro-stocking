@@ -8,6 +8,7 @@ import com.microstock.identity.api.StockistStatus
 import com.microstock.identity.api.StockistSummary
 import com.microstock.identity.domain.StockistVerification
 import com.microstock.identity.infrastructure.JdbcStockists
+import com.microstock.identity.infrastructure.JdbcUsers
 import com.microstock.shared.api.ids.BrandId
 import com.microstock.shared.api.ids.CityId
 import com.microstock.shared.api.ids.StockistId
@@ -20,7 +21,11 @@ import org.springframework.transaction.annotation.Transactional
 class IdentityFacade(
     private val stockists: JdbcStockists,
     private val brandTeam: BrandTeamService,
+    private val users: JdbcUsers,
 ) : IdentityApi {
+    @Transactional(readOnly = true)
+    override fun phoneOf(userId: UserId): String? = users.find(userId)?.phone?.value
+
     override fun stockist(id: StockistId): StockistSummary? =
         stockists.find(id)?.let { StockistSummary(it.id, it.cityId, it.areaId, it.displayName, it.status) }
 

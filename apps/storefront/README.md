@@ -2,8 +2,9 @@
 
 The hosted store page a Storefront brand shares on Instagram and WhatsApp, with checkout and order tracking.
 
-**Status:** build step 4 in progress. The brand store page, product sheet and page, and cart with
-delivery options work against the backend. Checkout, payment and tracking follow.
+**Status:** build step 4 done. Store page, product sheet and page, cart, checkout (phone OTP, map
+pin, delivery slot), demo payment and order tracking work against the backend. A real payment
+gateway (Razorpay) replaces the demo payment sheet once the payment collector is decided.
 
 **Stack:** Next.js (App Router), TypeScript (strict), Tailwind CSS v4 with the shared tokens,
 generated `@microstock/api-client`.
@@ -12,13 +13,15 @@ generated `@microstock/api-client`.
 
 One folder per feature under `features/`, with its components, hooks and API calls together.
 
-| Folder            | What                                                                           |
-| ----------------- | ------------------------------------------------------------------------------ |
-| `app/`            | Routes: `/[brandSlug]`, `/[brandSlug]/p/[sku]`, `/[brandSlug]/cart`, `/img/*`  |
-| `features/store/` | Store hero, product grid, product sheet, quantity stepper, sticky cart bar     |
-| `features/cart/`  | Cart state (backend cart, ID kept in the browser), server actions, cart screen |
-| `features/theme/` | Brand theme tokens as inline CSS variables (STF-06)                            |
-| `lib/`            | Backend client (server only) and image addresses                               |
+| Folder               | What                                                                              |
+| -------------------- | --------------------------------------------------------------------------------- |
+| `app/`               | Routes: `/[brandSlug]`, `/p/[sku]`, `/cart`, `/checkout`, `/t/[token]`, `/img/*`  |
+| `features/store/`    | Store hero, product grid, product sheet, quantity stepper, sticky cart bar        |
+| `features/cart/`     | Cart state (backend cart, ID kept in the browser), server actions, cart screen    |
+| `features/checkout/` | Phone OTP card, map pin (Leaflet, OpenStreetMap tiles), slots, demo payment sheet |
+| `features/tracking/` | Tracking page with reschedule, instructions and issue sheets (STF-05)             |
+| `features/theme/`    | Brand theme tokens as inline CSS variables (STF-06)                               |
+| `lib/`               | Backend client (server only) and image addresses                                  |
 
 ## Rules in code
 
@@ -27,6 +30,8 @@ One folder per feature under `features/`, with its components, hooks and API cal
 - `STF-03` every amount shown comes from the backend (cart view and quote). The product sheet shows
   the unit price and the quantity, never a sum made in the browser.
 - `STF-04` the store page data is cached for a minute and images for a month.
+- `STF-05` the tracking page opens from its secret link without sign-in.
+- The customer's sign-in token is kept in an httpOnly cookie and only sent by server actions.
 - `STF-06` the theme is applied server-side in `app/[brandSlug]/layout.tsx`.
 
 ## Run

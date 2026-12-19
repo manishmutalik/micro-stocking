@@ -8,6 +8,7 @@ import com.microstock.orders.application.CartService
 import com.microstock.orders.application.CartView
 import com.microstock.orders.application.QuoteView
 import com.microstock.orders.domain.DeliveryOption
+import com.microstock.shared.api.errors.ValidationException
 import com.microstock.shared.api.geo.GeoPoint
 import com.microstock.shared.api.ids.CartId
 import com.microstock.shared.api.ids.SkuId
@@ -78,7 +79,17 @@ class CartController(
         @PathVariable id: UUID,
         @RequestBody body: QuoteBody,
     ): QuoteView {
-        val location = if (body.latitude != null && body.longitude != null) GeoPoint(body.latitude, body.longitude) else null
+        val location =
+            if (body.latitude != null && body.longitude != null) {
+                runCatching {
+                    GeoPoint(
+                        body.latitude,
+                        body.longitude,
+                    )
+                }.getOrElse { throw ValidationException("Please pick your location on the map.") }
+            } else {
+                null
+            }
         return carts.quote(CartId(id), body.deliveryOption, location)
     }
 

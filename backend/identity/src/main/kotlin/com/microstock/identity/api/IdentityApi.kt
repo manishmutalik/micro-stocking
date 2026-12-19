@@ -28,6 +28,12 @@ interface IdentityApi {
     fun assignableStockists(cityId: CityId): List<StockistSummary>
 
     /**
+     * The verified phone number (E.164, e.g. `+919810000001`) of a phone-OTP user, or null. Orders
+     * uses it to keep a brand's customer record (ORD-06); it never leaves the brand's own data.
+     */
+    fun phoneOf(userId: UserId): String?
+
+    /**
      * Makes [userId] the first admin of a newly created brand, so they can manage it in the brand
      * portal. Called by catalogue inside its brand sign-up transaction; publishes `BrandUserAdded`.
      *
