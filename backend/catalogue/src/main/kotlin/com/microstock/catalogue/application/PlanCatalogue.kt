@@ -4,15 +4,19 @@
 package com.microstock.catalogue.application
 
 import com.microstock.catalogue.api.BrandPlan
+import com.microstock.catalogue.api.BrandStatus
 import com.microstock.catalogue.api.BrandSummary
 import com.microstock.catalogue.api.CatalogueApi
 import com.microstock.catalogue.api.SkuSummary
+import com.microstock.catalogue.api.StorefrontSummary
 import com.microstock.catalogue.infrastructure.JdbcBrands
 import com.microstock.catalogue.infrastructure.JdbcSkus
+import com.microstock.catalogue.infrastructure.JdbcStorefront
 import com.microstock.catalogue.infrastructure.SkuRow
 import com.microstock.shared.api.ids.BrandId
 import com.microstock.shared.api.ids.CityId
 import com.microstock.shared.api.ids.SkuId
+import com.microstock.shared.api.money.Money
 import com.microstock.shared.api.settings.SettingKey
 import com.microstock.shared.api.settings.SettingsService
 import org.springframework.stereotype.Service
@@ -66,7 +70,29 @@ class PlanCatalogue(
 class CatalogueFacade(
     private val brands: JdbcBrands,
     private val skus: JdbcSkus,
+    private val storefronts: JdbcStorefront,
 ) : CatalogueApi {
+    override fun storefrontBySlug(slug: String): StorefrontSummary? =
+        brands
+            .findBySlug(slug.lowercase())
+            ?.takeIf { it.status == BrandStatus.VERIFIED }
+            ?.let { storefront(it.id) }
+
+    override fun storefront(brandId: BrandId): StorefrontSummary? {
+        val brand = brands.find(brandId) ?: return null
+        val row = storefronts.find(brandId)
+        return StorefrontSummary(
+            brand.id,
+            brand.cityId,
+            brand.slug,
+            brand.displayName,
+            brand.status,
+            row?.deliveryFeePolicy ?: "PASS_TO_CUSTOMER",
+            row?.absorbAbovePaise?.let(::Money),
+            row?.logoKey?.let(SkuService::imageUrl),
+        )
+    }
+
     override fun brand(id: BrandId): BrandSummary? =
         brands
             .find(

@@ -19,7 +19,34 @@ interface CatalogueApi {
 
     /** Every SKU of one brand (any status), by name. CAT-03 / IDN-03: never another brand's. */
     fun skusOfBrand(brandId: BrandId): List<SkuSummary>
+
+    /**
+     * The Storefront of a verified brand by its store address, or null (unknown or not verified: CAT-02).
+     * Orders uses it to price carts with the brand's delivery-fee policy (CAT-04).
+     */
+    fun storefrontBySlug(slug: String): StorefrontSummary?
+
+    /** The Storefront facts of [brandId] (any status), or null if there is no such brand. */
+    fun storefront(brandId: BrandId): StorefrontSummary?
 }
+
+/**
+ * A brand's Storefront as other modules see it.
+ *
+ * @property deliveryFeePolicy CAT-04: `PASS_TO_CUSTOMER`, `ABSORB` or `ABSORB_ABOVE`
+ * @property absorbAbove the order value from which the brand pays delivery, for `ABSORB_ABOVE` only
+ * @property logoUrl path of the logo image on the backend, if uploaded
+ */
+data class StorefrontSummary(
+    val brandId: BrandId,
+    val cityId: CityId,
+    val slug: String,
+    val displayName: String,
+    val status: BrandStatus,
+    val deliveryFeePolicy: String,
+    val absorbAbove: Money?,
+    val logoUrl: String?,
+)
 
 /** The two plans a brand can be on. */
 enum class BrandPlan { FULFIL, STOREFRONT }

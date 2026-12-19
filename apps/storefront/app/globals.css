@@ -7,3 +7,44 @@ body {
   background: var(--color-surface);
   color: var(--color-on-surface);
 }
+
+/* Headings in the brand's own font (CAT-06); body text stays in Plus Jakarta Sans. */
+.font-brand {
+  font-family: var(--brand-font, var(--font-jakarta)), serif;
+}
+
+/* Bottom sheet motion from the design system (sheet-enter / sheet-exit). */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.animate-sheet {
+  animation: sheet-up var(--duration-sheet-enter) var(--ease-sheet-enter);
+}
+.animate-fade {
+  animation: fade-in var(--duration-sheet-enter) var(--ease-sheet-enter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet,
+  .animate-fade {
+    animation: none;
+  }
+}
+
+/* Links and text in the brand colour on white: the dark "on tint" tone keeps 4.5:1 (CAT-07). */
+.text-link {
+  color: var(--color-on-primary-tint, var(--color-on-primary));
+}

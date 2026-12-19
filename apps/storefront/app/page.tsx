@@ -1,29 +1,69 @@
 /**
- * Storefront home: a build-step-1 shell that proves the app starts, uses the shared design system
- * and reaches the backend. Real features arrive in step 4 (Customers can order).
+ * The Storefront's root address. Customers arrive on a brand's own link (`/[brandSlug]`) from
+ * Instagram or WhatsApp; this page only lists the demo stores so the hosted demo has a front door.
+ * STF-01: no search or recommendations across brands, just links.
+ *
+ * App: Storefront. Route: /.
  */
-import { Card } from "@microstock/ui";
-import { BackendStatus } from "@/features/system-status/BackendStatus";
+import Link from "next/link";
+import { storefrontPage } from "@/lib/backend";
+import { imageSrc } from "@/lib/images";
 
-// Read the backend status on every request, not at build time.
-export const dynamic = "force-dynamic";
+// Comma-separated store addresses to list, e.g. "saffron-hearth,monsoon-mill".
+const DEMO_STORES = (process.env.STOREFRONT_DEMO_STORES ?? "saffron-hearth,monsoon-mill")
+  .split(",")
+  .map((s) => s.trim());
 
-/** The shell page. */
-export default function HomePage() {
+/** The demo front door. */
+export default async function HomePage() {
+  const pages = (
+    await Promise.all(DEMO_STORES.map((slug) => storefrontPage(slug).catch(() => undefined)))
+  ).filter((p) => p !== undefined);
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-gutter-xl p-card-pad md:p-desktop-pad">
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-gutter-xl px-card-pad py-section">
       <header className="flex flex-col gap-gutter-sm">
-        <p className="text-caption text-on-surface-variant">Micro-Stocking Network · Module 10</p>
-        <h1 className="text-display">Storefront</h1>
+        <p className="text-caption text-on-surface-variant">Micro-Stocking Network · Pune</p>
+        <h1 className="text-display">Brand stores</h1>
         <p className="text-body text-on-surface-variant">
-          The hosted store page a Storefront brand shares on Instagram and WhatsApp, with checkout and order
-          tracking.
+          Each brand shares its own store link on Instagram and WhatsApp. Orders reach customers the same day
+          from a stockist in their neighbourhood.
         </p>
       </header>
-      <Card>
-        <h2 className="text-heading mb-gutter-md">Local services</h2>
-        <BackendStatus />
-      </Card>
+      <ul className="flex flex-col gap-gutter-md">
+        {pages.map((page) => (
+          <li key={page.slug}>
+            <Link
+              href={`/${page.slug}`}
+              className="flex items-center gap-gutter-lg rounded-card border border-outline bg-surface-container-lowest p-gutter-lg transition-shadow hover:shadow-whisper"
+            >
+              {imageSrc(page.logoUrl) && (
+                // eslint-disable-next-line @next/next/no-img-element -- small logo
+                <img
+                  src={imageSrc(page.logoUrl)}
+                  alt=""
+                  width={56}
+                  height={56}
+                  className="h-14 w-14 rounded-full"
+                />
+              )}
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className="text-heading">{page.displayName}</span>
+                <span className="truncate text-small text-on-surface-variant">
+                  {page.products.length} products · /{page.slug}
+                </span>
+              </div>
+              <span aria-hidden="true" className="text-heading text-on-surface-variant">
+                →
+              </span>
+            </Link>
+          </li>
+        ))}
+        {pages.length === 0 && (
+          <li className="rounded-card border border-outline bg-surface-container-lowest p-card-pad text-body text-on-surface-variant">
+            The stores are waking up. Please refresh in a minute.
+          </li>
+        )}
+      </ul>
     </main>
   );
 }
