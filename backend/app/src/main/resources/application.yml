@@ -4,7 +4,8 @@ spring:
   application:
     name: microstock-backend
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/microstock}
+    # DATABASE_URL wins; hosts that hand out parts (Render) set DATABASE_HOST/PORT/NAME instead.
+    url: ${DATABASE_URL:jdbc:postgresql://${DATABASE_HOST:localhost}:${DATABASE_PORT:5432}/${DATABASE_NAME:microstock}}
     username: ${DATABASE_USER:microstock}
     password: ${DATABASE_PASSWORD:microstock}
   data:
