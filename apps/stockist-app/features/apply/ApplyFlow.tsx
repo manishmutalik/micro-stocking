@@ -23,10 +23,18 @@ type Stage =
   | { kind: "form"; token: string }
   | { kind: "checklist"; token: string; application: Application };
 
+/** Who has been approved, handed to the rest of the app. */
+export interface ApprovedStockist {
+  readonly token: string;
+  readonly stockistId: string;
+  readonly name: string;
+  readonly language: Language;
+}
+
 /** Props for {@link ApplyFlow}. */
 export interface ApplyFlowProps {
   /** Called when the stockist is approved and taps continue. */
-  readonly onApproved: () => void;
+  readonly onApproved: (stockist: ApprovedStockist) => void;
 }
 
 /** The whole apply flow. */
@@ -111,7 +119,19 @@ export function ApplyFlow({ onApproved }: ApplyFlowProps) {
           <Text style={text.body}>
             {application.status === "APPROVED" ? t.approvedBody : (application.statusReason ?? "")}
           </Text>
-          {application.status === "APPROVED" ? <BigButton label={t.continue} onPress={onApproved} /> : null}
+          {application.status === "APPROVED" && stage.kind === "checklist" ? (
+            <BigButton
+              label={t.continue}
+              onPress={() =>
+                onApproved({
+                  token: stage.token,
+                  stockistId: application.id,
+                  name: application.displayName,
+                  language,
+                })
+              }
+            />
+          ) : null}
         </Card>
       ) : null}
       {stage.kind === "form" || stage.kind === "checklist" ? (

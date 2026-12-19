@@ -3,7 +3,7 @@
 The self-serve web app where brands sign up, manage products and stock, and see orders and statements.
 
 **Status:** phone sign-in and the `onboarding` feature (sign-up, documents, plan choice, verification
-status) are built (step 2). The catalogue, storefront, stock, orders, billing and team features
+status) are built (step 2), and `stock` (step 3). The catalogue, storefront, orders, billing and team features
 arrive in later steps.
 
 **Stack:** Next.js (App Router), TypeScript (strict), Tailwind CSS v4 with the shared tokens,
@@ -13,13 +13,15 @@ generated `@microstock/api-client`, React Hook Form with Zod.
 
 One folder per feature under `features/`, with its components, hooks and API calls together.
 
-| Folder                    | What                                                             |
-| ------------------------- | ---------------------------------------------------------------- |
-| `app/`                    | Routes (App Router)                                              |
-| `features/system-status/` | Backend status card on the home page                             |
-| `features/auth/`          | Phone OTP sign-in (brand users sign in like stockists, ADR 0013) |
-| `features/onboarding/`    | Sign-up wizard (design B2) and verification status               |
-| `lib/session.ts`          | Token in an httpOnly cookie; typed backend client                |
+| Folder                    | What                                                              |
+| ------------------------- | ----------------------------------------------------------------- |
+| `app/`                    | Routes (App Router)                                               |
+| `features/system-status/` | Backend status card on the home page                              |
+| `features/auth/`          | Phone OTP sign-in (brand users sign in like stockists, ADR 0013)  |
+| `features/onboarding/`    | Sign-up wizard (design B2) and verification status                |
+| `features/stock/`         | Stock by batch, send stock with QR carton labels, return requests |
+| `features/shell/`         | Top navigation                                                    |
+| `lib/session.ts`          | Token in an httpOnly cookie; typed backend client                 |
 
 ## Run
 
@@ -45,6 +47,15 @@ In local development the backend echoes the OTP, and the sign-in form shows it (
    uploads the three documents.
 4. `/onboarding`: the three checks with their status, reasons for rejections with a re-upload button,
    and the store link once ops verify the brand (CAT-02).
+
+## Stock (step 3)
+
+1. `/stock`: every product with total and sellable units and its status (Low in an area, Expiring).
+   Click a product to see each batch at each stockist with its expiry, and request a return.
+   Deliveries show "On the way" or "Received" (with issues, if any).
+2. `/stock/send`: product, units, units per carton, batch and expiry. "Suggest split" spreads the units
+   across stockists; expiry dates under `shelfLife.minMonthsAtReceiving` (3 months) away are refused (INV-02).
+3. `/stock/labels`: one printable QR label per carton for the stockist to scan.
 
 ## Checks
 

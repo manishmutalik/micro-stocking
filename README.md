@@ -74,4 +74,5 @@ files (OpenAPI spec, API client, design tokens CSS) are committed and up to date
 | Step | Scope                                                                 | Status      |
 | ---- | --------------------------------------------------------------------- | ----------- |
 | 1    | Foundations: module 0, Business settings, CI, local setup, app shells | Done        |
-| 2    | Brands and stockists exist: Identity, Catalogue, Ops approvals        | This branch |
+| 2    | Brands and stockists exist: Identity, Catalogue, Ops approvals        | Done        |
+| 3    | Stock is accurate: Inventory, stockist receive and count, brand stock | This branch |
