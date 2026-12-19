@@ -227,6 +227,9 @@ class CartService(
         )
     }
 
+    /** A verified brand's Storefront by its address. @throws NotFoundException otherwise (CAT-02) */
+    fun storeBySlug(slug: String): StorefrontSummary = catalogue.storefrontBySlug(slug) ?: throw NotFoundException("Store", slug)
+
     /** The cart's Storefront; a brand that is no longer verified can't take orders (CAT-02). */
     fun storeOf(cart: CartRow): StorefrontSummary {
         val store = catalogue.storefront(cart.brandId) ?: throw NotFoundException("Store", cart.brandId)

@@ -65,6 +65,8 @@ class BrandDataIsolationIT : AppIntegrationTest() {
                  "unitsPerCarton":1,"batchNumber":"X","expiryDate":"2030-01-01"}]}
                 """.trimIndent(),
             ),
+            // Orders (step 4)
+            Triple(HttpMethod.GET, "/api/v1/brands/$otherBrand/orders", null),
         )
 
     @Test

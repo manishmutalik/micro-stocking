@@ -16,12 +16,13 @@ class OrdersModuleConfiguration {
 
     /**
      * Customers never sign in to browse or fill a cart (module 10): carts are addressed by their
-     * unguessable ID, which only the customer's browser holds.
+     * unguessable ID, which only the customer's browser holds. The tracking page works from its
+     * signed link (STF-05). Checkout needs a customer phone OTP token.
      */
     @Bean
     fun ordersPublicEndpoints() =
         PublicEndpoints(
             module = "orders",
-            paths = listOf("/api/v1/storefront/*/cart", "/api/v1/carts/**"),
+            paths = listOf("/api/v1/storefront/*/cart", "/api/v1/carts/*", "/api/v1/carts/*/quote", "/api/v1/tracking/**"),
         )
 }

@@ -153,6 +153,9 @@ object TimeLabels {
         return if (sameHalf) "${clock(start)}–${clock(end)} ${half(end)}" else "${clock(start)} ${half(start)}–${clock(end)} ${half(end)}"
     }
 
+    /** One time, e.g. "8:15 pm". */
+    fun time(time: LocalTime): String = "${clock(time)} ${half(time)}"
+
     private fun clock(time: LocalTime): String {
         val hour = (time.hour % NOON).let { if (it == 0) NOON else it }
         return if (time.minute == 0) "$hour" else "$hour:${time.minute.toString().padStart(2, '0')}"

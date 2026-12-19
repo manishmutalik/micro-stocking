@@ -13,7 +13,7 @@ class ModuleBoundariesTest {
             .withImportOption(ImportOption.DoNotIncludeTests())
             .importPackages("com.microstock")
 
-    private val businessModules = listOf("identity", "catalogue", "inventory", "orders", "dispatch")
+    private val businessModules = listOf("identity", "catalogue", "inventory", "orders", "payments", "dispatch")
 
     @Test
     fun `a module uses another module only through its api package`() {

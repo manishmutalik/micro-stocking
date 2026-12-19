@@ -36,7 +36,7 @@ export default async function CartPage({ params }: Params) {
           <p className="font-brand text-small text-on-surface-variant">{page.displayName}</p>
         </div>
       </header>
-      <CartScreen slug={page.slug} products={page.products} />
+      <CartScreen slug={page.slug} products={page.products} checkoutHref={`/${page.slug}/checkout`} />
     </main>
   );
 }

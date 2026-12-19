@@ -3,8 +3,9 @@
 **Purpose:** carts and orders from both plans, their prices and fees, and the order life cycle from
 placed to delivered.
 
-**Status:** build step 4 in progress. Storefront carts and delivery quotes are done; checkout,
-orders, customers and tracking follow in the same step.
+**Status:** build step 4 done for the Storefront plan: carts, quotes, checkout, customers, orders,
+tracking and issue reports. Fulfil-plan orders from Shopify arrive in step 7; dispatch (stockist
+choice, routes, riders) in step 5.
 
 ## Data
 
@@ -12,6 +13,9 @@ orders, customers and tracking follow in the same step.
 | ------------ | ------------------------------------------------------------------------------------- |
 | `carts`      | One Storefront cart for one brand (`ORD-01`); `OPEN` until checked out                 |
 | `cart_lines` | SKU and quantity only: prices are read from the catalogue when the cart is priced      |
+| `customers`, `customer_addresses` | A brand's own customer (`ORD-06`), keyed by brand and phone user, and their delivery points |
+| `orders`, `order_lines` | Frozen prices, fees, applied settings (`ORD-05`), slot, tracking token          |
+| `order_status_history`, `order_issues` | Every status change; issues reported from the tracking page (`ORD-07`) |
 
 ## API
 
@@ -21,6 +25,12 @@ orders, customers and tracking follow in the same step.
 | `GET /api/v1/carts/{id}`          | Storefront | The cart, priced now                                                   |
 | `PATCH /api/v1/carts/{id}`        | Storefront | Replaces the lines (quantity 0 removes)                                |
 | `POST /api/v1/carts/{id}/quote`   | Storefront | Items, delivery fee by the brand's policy, express option, total, and serviceability for a location |
+
+| `POST /api/v1/carts/{id}/checkout` | Customer (phone OTP) | Places the order, holds stock (`INV-04`), starts the payment; repeat calls return the same order |
+| `GET /api/v1/storefront/{slug}/me` | Customer | Saved phone and address for a returning customer |
+| `GET /api/v1/tracking/{token}`    | Anyone with the link | Tracking page (`STF-05`) |
+| `POST /api/v1/tracking/{token}/reschedule`, `/instructions`, `/issues` | Anyone with the link | Change the day, rider instructions, report an issue with a photo |
+| `GET /api/v1/brands/{id}/orders`  | Brand user | The brand's orders, newest first |
 
 Carts need no sign-in: the cart ID (UUIDv7) is only known to the customer's browser.
 
@@ -35,9 +45,19 @@ Carts need no sign-in: the cart ID (UUIDv7) is only known to the customer's brow
 - The same-day cut-off is the window start until `dispatch.planLeadMinutes` is agreed
   (`TODO(decision: dispatch.planLeadMinutes)`).
 
+- `ORD-02` prepaid only: an order is `PLACED` until `PaymentCaptured`, then `PAID`. If the stock
+  hold lapses first (`StockReleased`), the order is cancelled and a late payment is refunded
+  (`OrderLifecycleHandler`).
+- `ORD-05` prices, fees and the settings used are copied onto the order at checkout.
+- `ORD-07` a late delivery refunds the delivery fee; a damaged item with a photo reships under
+  `support.autoReshipLimit` (no value yet, so off); everything else goes to ops review.
+- The stockist is the one in the area with the most of the ordered stock until dispatch exists
+  (`TODO(step 5)`).
+
 ## Test
 
 ```bash
 ./gradlew :orders:test                    # pricing rules
 ./gradlew :app:test --tests '*CartsIT'    # carts and quotes end to end
+./gradlew :app:test --tests '*CheckoutIT' # checkout, demo payment, tracking, issues
 ```
