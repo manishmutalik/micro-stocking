@@ -1,0 +1,19 @@
+# Hosted demo (Render, see render.yaml). Same switches as `local` so people can click through with
+# seed data before SMS (step 6) and ops SSO exist, but secrets and origins come from the host.
+# Anyone with the ops console link can use dev sign-in: never point this profile at real data.
+microstock:
+  seed:
+    enabled: true
+  dev:
+    token-endpoint-enabled: true
+  identity:
+    otp:
+      dev-echo: true
+    sso:
+      dev-enabled: true
+  web:
+    # The stockist app's static web build, e.g. https://micro-stockist-app.onrender.com
+    cors-allowed-origins: ${MICROSTOCK_CORS_ALLOWED_ORIGINS:}
+  catalogue:
+    # Free instances have no persistent disk: images reset on every deploy until S3 arrives.
+    storage-dir: ${MICROSTOCK_CATALOGUE_STORAGE_DIR:/tmp/microstock-objects}
