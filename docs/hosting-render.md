@@ -3,13 +3,13 @@
 `render.yaml` describes a demo environment on Render's free tier (Singapore region). It deploys
 from `main`: every merged PR goes live. The production target is still AWS Mumbai (`infra/`).
 
-| Resource | Type | Notes |
-| --- | --- | --- |
-| micro-stockist-db | Postgres 16 + PostGIS | Free plan expires 30 days after creation. Upgrade to `basic-256mb` ($6/month) to keep the data. |
-| micro-stockist-redis | Key Value | Free, not persisted. |
-| micro-stockist-api | Backend (Docker) | Spring profile `demo`: seed data, OTPs shown on screen, dev ops sign-in. JVM tuned for 512 MB. |
-| micro-stockist-storefront / -brands / -ops | Next.js | Free web services. |
-| micro-stockist-app | Static site | Stockist app's web build. |
+| Resource                                   | Type                  | Notes                                                                                           |
+| ------------------------------------------ | --------------------- | ----------------------------------------------------------------------------------------------- |
+| micro-stockist-db                          | Postgres 16 + PostGIS | Free plan expires 30 days after creation. Upgrade to `basic-256mb` ($6/month) to keep the data. |
+| micro-stockist-redis                       | Key Value             | Free, not persisted.                                                                            |
+| micro-stockist-api                         | Backend (Docker)      | Spring profile `demo`: seed data, OTPs shown on screen, dev ops sign-in. JVM tuned for 512 MB.  |
+| micro-stockist-storefront / -brands / -ops | Next.js               | Free web services.                                                                              |
+| micro-stockist-app                         | Static site           | Stockist app's web build.                                                                       |
 
 Free web services sleep after 15 idle minutes; the first request after that takes a minute or more
 (the backend longest). Catalogue images live in `/tmp` and reset on each deploy until S3 arrives.
