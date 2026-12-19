@@ -9,6 +9,7 @@ dependencies {
     implementation(project(":identity"))
     implementation(project(":catalogue"))
     implementation(project(":inventory"))
+    implementation(project(":orders"))
     implementation(project(":dispatch"))
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-data-redis")

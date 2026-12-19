@@ -173,7 +173,7 @@ export interface paths {
         };
         get: operations["list"];
         put?: never;
-        post: operations["create"];
+        post: operations["create_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -308,6 +308,38 @@ export interface paths {
         patch: operations["decide_1"];
         trace?: never;
     };
+    "/api/v1/carts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update_2"];
+        trace?: never;
+    };
+    "/api/v1/carts/{id}/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["quote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalogue/images/**": {
         parameters: {
             query?: never;
@@ -363,7 +395,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_1"];
+        get: operations["get_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -539,7 +571,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get"];
+        get: operations["get_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -724,6 +756,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/storefront/{slug}/cart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/system/status": {
         parameters: {
             query?: never;
@@ -900,6 +948,41 @@ export interface components {
             /** Format: date-time */
             verifiedAt?: string | null;
         };
+        CartBody: {
+            lines?: components["schemas"]["CartLineBody"][];
+        };
+        CartLineBody: {
+            /** Format: int32 */
+            quantity: number;
+            /** Format: uuid */
+            skuId: string;
+        };
+        CartLineView: {
+            available: boolean;
+            /** Format: int64 */
+            lineTotalPaise: number;
+            /** Format: int64 */
+            mrpPaise: number;
+            name: string;
+            packSize: string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: uuid */
+            skuId: string;
+            /** Format: int64 */
+            unitPricePaise: number;
+        };
+        CartView: {
+            brandSlug: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            itemCount: number;
+            /** Format: int64 */
+            itemsPaise: number;
+            lines: components["schemas"]["CartLineView"][];
+            status: string;
+        };
         CartonReceipt: {
             batchNumber?: string | null;
             /** Format: int32 */
@@ -967,6 +1050,13 @@ export interface components {
             batchId: string;
             /** Format: int32 */
             countedUnits: number;
+        };
+        DeliveryOptionView: {
+            /** Format: int64 */
+            feePaise: number;
+            label: string;
+            /** @enum {string} */
+            option: "SAME_DAY" | "EXPRESS";
         };
         DocumentInfo: {
             contentType: string;
@@ -1077,6 +1167,34 @@ export interface components {
             perOrderFeePaise: number;
             /** @enum {string} */
             plan: "FULFIL" | "STOREFRONT";
+        };
+        QuoteBody: {
+            /** @enum {string} */
+            deliveryOption?: "SAME_DAY" | "EXPRESS";
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
+        };
+        QuoteView: {
+            areaName?: string | null;
+            cart: components["schemas"]["CartView"];
+            /** Format: int64 */
+            deliveryFeePaise: number;
+            /** Format: int64 */
+            expressFeePaise: number;
+            /** Format: int64 */
+            freeDeliveryFromPaise?: number | null;
+            /** Format: int64 */
+            itemsPaise: number;
+            message?: string | null;
+            options: components["schemas"]["DeliveryOptionView"][];
+            /** @enum {string} */
+            selectedOption: "SAME_DAY" | "EXPRESS";
+            serviceable: boolean;
+            shortLines: string[];
+            /** Format: int64 */
+            totalPaise: number;
         };
         ReceiveInput: {
             cartons: components["schemas"]["CartonReceipt"][];
@@ -1333,6 +1451,7 @@ export interface components {
             theme: components["schemas"]["ThemeView"];
         };
         StorefrontProduct: {
+            description?: string | null;
             /** Format: uuid */
             id: string;
             imageUrls: string[];
@@ -1735,7 +1854,7 @@ export interface operations {
             };
         };
     };
-    create: {
+    create_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -2016,6 +2135,80 @@ export interface operations {
             };
         };
     };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CartView"];
+                };
+            };
+        };
+    };
+    update_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CartView"];
+                };
+            };
+        };
+    };
+    quote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuoteBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuoteView"];
+                };
+            };
+        };
+    };
     image: {
         parameters: {
             query?: never;
@@ -2080,7 +2273,7 @@ export interface operations {
             };
         };
     };
-    get_1: {
+    get_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -2341,7 +2534,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    get_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -2669,6 +2862,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["StorefrontPage"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartBody"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CartView"];
                 };
             };
         };

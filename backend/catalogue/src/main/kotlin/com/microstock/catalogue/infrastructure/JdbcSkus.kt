@@ -123,6 +123,17 @@ class JdbcSkus(
             }.list()
     }
 
+    /** Storefront descriptions of the given SKUs; SKUs without one are left out. */
+    fun descriptions(skuIds: Collection<SkuId>): Map<SkuId, String> {
+        if (skuIds.isEmpty()) return emptyMap()
+        return jdbc
+            .sql("SELECT id, description FROM skus WHERE id IN (:ids) AND description IS NOT NULL")
+            .param("ids", skuIds.map { it.value })
+            .query { rs, _ -> SkuId(rs.getObject("id", UUID::class.java)) to rs.getString("description") }
+            .list()
+            .toMap()
+    }
+
     /** Adds an image after the SKU's existing ones. */
     fun addImage(
         sku: SkuRow,

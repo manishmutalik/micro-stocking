@@ -92,6 +92,7 @@ data class StorefrontProduct(
     val mrpPaise: Long,
     val sellingPricePaise: Long,
     val imageUrls: List<String>,
+    val description: String?,
 )
 
 /** `GET /storefront/{slug}`: one verified brand and only its products (CAT-02, CAT-03). */
@@ -218,9 +219,11 @@ class StorefrontService(
         val brand =
             brands.findBySlug(slug.lowercase())?.takeIf { it.status == BrandStatus.VERIFIED } ?: throw NotFoundException("Store", slug)
         val settings = storefront.find(brand.id) ?: defaults(brand)
+        val active = skus.listForBrand(brand.id, SkuStatus.ACTIVE)
+        val descriptions = skus.descriptions(active.map { it.id })
         val products =
-            skuService.views(skus.listForBrand(brand.id, SkuStatus.ACTIVE)).map {
-                StorefrontProduct(it.id, it.name, it.packSize, it.mrpPaise, it.sellingPricePaise, it.imageUrls)
+            skuService.views(active).map {
+                StorefrontProduct(it.id, it.name, it.packSize, it.mrpPaise, it.sellingPricePaise, it.imageUrls, descriptions[it.id])
             }
         return StorefrontPage(
             brand.id,
