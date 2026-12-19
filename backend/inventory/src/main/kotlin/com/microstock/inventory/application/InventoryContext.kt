@@ -35,8 +35,8 @@ class InventoryContext(
     /** Today's date in the city's time zone (expiry dates are calendar dates). */
     fun today(cityId: CityId): LocalDate = LocalDate.now(clock.withZone(cities.city(cityId)?.timezone ?: clock.zone))
 
-    /** INV-02: `shelfLife.minMonthsAtInbound` (Business settings) for the city. */
-    fun minMonthsAtInbound(cityId: CityId): Int = settings.number(SettingKey.SHELF_LIFE_MIN_MONTHS_AT_INBOUND, cityId)
+    /** INV-02: `shelfLife.minMonthsAtReceiving` (Business settings) for the city. */
+    fun minMonthsAtInbound(cityId: CityId): Int = settings.number(SettingKey.SHELF_LIFE_MIN_MONTHS_AT_RECEIVING, cityId)
 
     /** INV-07: `shelfLife.minDaysAtDispatch` (Business settings) for the city. */
     fun minDaysAtDispatch(cityId: CityId): Int = settings.number(SettingKey.SHELF_LIFE_MIN_DAYS_AT_DISPATCH, cityId)

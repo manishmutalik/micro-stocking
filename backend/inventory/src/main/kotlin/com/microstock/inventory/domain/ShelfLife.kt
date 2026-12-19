@@ -1,5 +1,5 @@
 // Shelf-life rules for receiving and dispatch. Module: inventory (module 3). Rules: INV-02, INV-07.
-// The minimums come from Business settings (`shelfLife.minMonthsAtInbound`, `shelfLife.minDaysAtDispatch`);
+// The minimums come from Business settings (`shelfLife.minMonthsAtReceiving`, `shelfLife.minDaysAtDispatch`);
 // callers pass them in, so these functions hold no numbers of their own.
 
 package com.microstock.inventory.domain

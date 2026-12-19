@@ -25,7 +25,7 @@ Shelf photos go to `PhotoStorage`; the file-system implementation is used until 
 | Endpoint | Who | Does |
 | --- | --- | --- |
 | `GET /api/v1/brands/{id}/inbound-split?skuId=&units=&unitsPerCarton=` | the brand | Suggests how to split stock across assignable stockists |
-| `POST /api/v1/inbound-notes` | the brand | Plans a delivery to one stockist; checks INV-02 and CAT-01 up front |
+| `POST /api/v1/inbound-notes` | the brand | Plans a delivery to one stockist; checks INV-02 up front |
 | `GET /api/v1/brands/{id}/inbound-notes`, `GET /api/v1/stockists/{id}/inbound-notes`, `GET /api/v1/inbound-notes/{id}` | the brand, the stockist, ops | Deliveries |
 | `POST /api/v1/inbound-notes/{id}/receive` | the stockist (idempotent) | Records what arrived, carton by carton, with a shelf photo |
 | `POST /api/v1/inbound-notes/{id}/cancel` | the brand, ops | Cancels a delivery not yet received |
@@ -48,7 +48,7 @@ Publishes `StockReceived`, `StockReserved`, `StockReleased`, `StockPicked`, `Sto
 
 ## Rules enforced
 
-INV-01 (ledger and trigger), INV-02 (refused at planning and at receiving), INV-03 (FEFO allocation
+INV-01 (ledger and trigger), INV-02 (refused at planning and at receiving under `shelfLife.minMonthsAtReceiving`, 3 months), INV-03 (FEFO allocation
 and pick check), INV-04 (row locks `FOR UPDATE`, ordered by id), INV-05 (expiry job), INV-06 (one pool
 per SKU per stockist), INV-07 (short-dated units are not sellable or pickable; hourly near-expiry scan),
 INV-08 (blind count, adjustment movements, accuracy score), IDN-02/IDN-03 (only approved stockists in the

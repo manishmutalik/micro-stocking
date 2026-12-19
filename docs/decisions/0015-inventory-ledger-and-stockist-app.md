@@ -27,8 +27,12 @@ the last unit (INV-04), and stockists work on cheap phones with patchy internet 
 - **expo-camera** for QR scanning instead of `react-native-vision-camera`, because it works in Expo Go and
   in the browser, which keeps local development and testing simple.
 - **Screen stack** in `App.tsx` instead of Expo Router until the pack and pick screens arrive (step 5).
-- **Low-stock threshold** is a Business setting `inventory.lowStockUnits`, seeded at 10 (my value; the
-  handover names the alert, not the number).
+- **Low-stock threshold** is a Business setting `inventory.lowStockUnits`, seeded at 10 (confirmed by
+  Manish on 2026-12-19).
+- **Shelf life at receiving** is its own Business setting, `shelfLife.minMonthsAtReceiving`, seeded at 3
+  months (Manish, 2026-12-19). The handover used `shelfLife.minMonthsAtInbound` (12 months) for both
+  CAT-01 and INV-02, which would let a product with a 12-month shelf life in only on the day it was made.
+  CAT-01 keeps the 12-month product rule.
 
 ## Consequences
 

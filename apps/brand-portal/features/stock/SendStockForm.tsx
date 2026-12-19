@@ -24,7 +24,7 @@ export interface SendStockFormProps {
   readonly skus: readonly SendableSku[];
   /** INV-02: the earliest expiry date stockists accept today (from the backend's settings). */
   readonly minExpiry: string;
-  /** INV-02: `shelfLife.minMonthsAtInbound`, for the hint. */
+  /** INV-02: `shelfLife.minMonthsAtReceiving`, for the hint. */
   readonly minMonths: number;
 }
 

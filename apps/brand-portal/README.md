@@ -54,7 +54,7 @@ In local development the backend echoes the OTP, and the sign-in form shows it (
    Click a product to see each batch at each stockist with its expiry, and request a return.
    Deliveries show "On the way" or "Received" (with issues, if any).
 2. `/stock/send`: product, units, units per carton, batch and expiry. "Suggest split" spreads the units
-   across stockists; expiry dates too close to today are refused (INV-02, CAT-01).
+   across stockists; expiry dates under `shelfLife.minMonthsAtReceiving` (3 months) away are refused (INV-02).
 3. `/stock/labels`: one printable QR label per carton for the stockist to scan.
 
 ## Checks

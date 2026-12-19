@@ -26,6 +26,7 @@ import java.util.UUID
  * @property lowStockThreshold `inventory.lowStockUnits`, or null while unset (no low-stock flags then)
  * @property minDaysAtDispatch INV-07: batches with fewer days left can't be sold and should come back
  * @property minMonthsAtInbound INV-02: stock must have this many months left when a stockist receives it
+ *   (`shelfLife.minMonthsAtReceiving`)
  * @property minExpiryToReceive INV-02: the earliest expiry date a stockist accepts today
  * @property asOf when the figures were read (BRP-03: always now)
  */

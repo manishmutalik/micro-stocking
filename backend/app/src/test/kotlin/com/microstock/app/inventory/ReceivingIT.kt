@@ -45,7 +45,7 @@ class ReceivingIT : InventoryTestSupport() {
         val brand = newBrandWithSku()
         val note = plan(brand, asha, units = 10, perCarton = 10, batch = "TB-02")
         val label = note["cartons"][0]["labelCode"].asString()
-        val shortExpiry = today.plusMonths(11)
+        val shortExpiry = today.plusMonths(2)
         val received =
             receive(
                 note["id"].asString(),
@@ -56,8 +56,18 @@ class ReceivingIT : InventoryTestSupport() {
             )
         assertThat(received["status"].asString()).isEqualTo("RECEIVED_WITH_ISSUES")
         assertThat(received["cartons"][0]["status"].asString()).isEqualTo("REFUSED")
-        assertThat(received["cartons"][0]["issue"].asString()).contains("12 months")
+        assertThat(received["cartons"][0]["issue"].asString()).contains("3 months")
         assertThat(skuStock(brand)["onHand"].asInt()).isZero()
+    }
+
+    @Test
+    fun `accepts stock with more than the receiving minimum even when under the 12-month product rule (INV-02)`() {
+        val brand = newBrandWithSku()
+        // Receiving uses shelfLife.minMonthsAtReceiving (3), not CAT-01's 12 months.
+        val received =
+            receiveAll(plan(brand, asha, units = 6, perCarton = 6, batch = "TB-4M", expiry = today.plusMonths(4)), stockistBearer(asha))
+        assertThat(received["status"].asString()).isEqualTo("RECEIVED")
+        assertThat(skuStock(brand)["onHand"].asInt()).isEqualTo(6)
     }
 
     @Test
@@ -68,7 +78,7 @@ class ReceivingIT : InventoryTestSupport() {
                 contentType = MediaType.APPLICATION_JSON
                 content =
                     """{"brandId":"${brand.brandId}","stockistId":"$asha","lines":[{"skuId":"${brand.skuId}","units":5,"unitsPerCarton":5,
-                       "batchNumber":"X","expiryDate":"${today.plusMonths(6)}"}]}"""
+                       "batchNumber":"X","expiryDate":"${today.plusMonths(2)}"}]}"""
                 header("Authorization", brand.bearer)
             }.andExpect {
                 status { isBadRequest() }

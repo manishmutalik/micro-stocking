@@ -161,7 +161,7 @@ class InboundService(
     /**
      * Records a delivery: each scanned carton with its batch, expiry and units, plus a photo of the stock
      * on the shelf. Good units go into the ledger as INBOUND movements (INV-01). Cartons with under
-     * `shelfLife.minMonthsAtInbound` left are refused (INV-02); damaged units are handed back; cartons not
+     * `shelfLife.minMonthsAtReceiving` left are refused (INV-02); damaged units are handed back; cartons not
      * scanned are missing. Any of these marks the note `RECEIVED_WITH_ISSUES` for the brand and ops.
      *
      * @throws DomainException with NOTE_CLOSED if the note was already received or cancelled

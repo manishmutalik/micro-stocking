@@ -34,6 +34,10 @@ enum class SettingKey(
     DELIVERY_OTP_REQUIRED_ABOVE("delivery.otpRequiredAbove", SettingType.MONEY_PAISE, "Delivery"),
     CARRIER_MAX_SHARE_PCT("carrier.maxSharePct", SettingType.PERCENT_BPS, "Dispatch"),
     SHELF_LIFE_MIN_MONTHS_AT_INBOUND("shelfLife.minMonthsAtInbound", SettingType.MONTHS, "Catalogue, Inventory"),
+
+    // INV-02 at receiving. The handover reuses minMonthsAtInbound (12) for this; Manish set receiving
+    // to 3 months on 2026-12-19, so CAT-01 keeps the 12-month product rule and this is separate.
+    SHELF_LIFE_MIN_MONTHS_AT_RECEIVING("shelfLife.minMonthsAtReceiving", SettingType.MONTHS, "Inventory"),
     SHELF_LIFE_MIN_DAYS_AT_DISPATCH("shelfLife.minDaysAtDispatch", SettingType.DAYS, "Inventory"),
     RESERVATION_HOLD_MINUTES("reservation.holdMinutes", SettingType.MINUTES, "Inventory"),
     STOCKIST_RETAINER_MONTHLY("stockist.retainerMonthly", SettingType.MONEY_PAISE, "Payments"),
