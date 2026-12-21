@@ -22,5 +22,6 @@ A decision is changed by adding a new record that supersedes the old one, never 
 | [0014](0014-documents-and-images.md)                 | Documents encrypted in Postgres; images behind object storage         | Accepted |
 | [0015](0015-inventory-ledger-and-stockist-app.md)    | Inventory ledger with a trigger; offline-first stockist app           | Accepted |
 | [0016](0016-dispatch-and-delivery.md)                | Dispatch and delivery: stockist chosen at checkout, carrier booking   | Accepted |
+| [0017](0017-notifications.md)                        | Notifications: one queue, WhatsApp then SMS, fake providers for now   | Accepted |
 
 Template: copy [`template.md`](template.md).

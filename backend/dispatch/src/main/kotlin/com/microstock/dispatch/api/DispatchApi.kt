@@ -45,6 +45,12 @@ interface DispatchApi {
     /** How far an order's parts have got, or null when dispatch has never seen the order. */
     fun progress(orderId: OrderId): DispatchProgress?
 
+    /**
+     * The live parts of an order (one per stockist), with each part's pack deadline. Notifications uses
+     * it for the stockist's pick request (NTF, `StockistAssigned`).
+     */
+    fun partsForOrder(orderId: OrderId): List<OrderPartView>
+
     /** The trips (not cancelled) carrying parts of an order. */
     fun tripsForOrder(orderId: OrderId): List<TripId>
 
@@ -182,6 +188,21 @@ data class DispatchProgress(
     val pickedUp: Int,
     val delivered: Int,
     val failed: Int,
+)
+
+/**
+ * One live part of an order.
+ *
+ * @property status `PROVISIONAL`, `ASSIGNED`, `PACKED` or `FAILED`
+ * @property units how many units the stockist picks for this part
+ * @property packDeadline when the part must be packed (DSP-04: the slot's planning time)
+ */
+data class OrderPartView(
+    val stockistId: StockistId,
+    val status: String,
+    val units: Int,
+    val packDeadline: Instant,
+    val slotStartsAt: Instant,
 )
 
 /** A trip as the delivery module sees it. */

@@ -12,7 +12,7 @@ microstock:
     token-endpoint-enabled: true
   identity:
     otp:
-      dev-echo: true # the OTP is returned in the response and logged; SMS arrives in step 6
+      dev-echo: true # the OTP is returned in the response and logged; the SMS goes to the fake provider
     sso:
       dev-enabled: true # ops console "dev sign-in" as a seeded staff member (ops@ / admin@microstock.example)
   web:

@@ -6,9 +6,9 @@ package com.microstock.identity.application
 import com.microstock.identity.domain.OtpPurpose
 import com.microstock.identity.domain.PhoneNumber
 
-/** Sends an OTP code to a phone. The SMS/WhatsApp implementation arrives with notifications (step 6). */
+/** Sends an OTP code to a phone (by SMS through the notifications module, see `api.OtpMessenger`). */
 fun interface OtpSender {
-    /** Sends [code] to [phone]; must not block sign-in for long (NTF-04 applies once notifications exist). */
+    /** Sends [code] to [phone]; must not block sign-in for long (NTF-04). */
     fun send(
         phone: PhoneNumber,
         code: String,

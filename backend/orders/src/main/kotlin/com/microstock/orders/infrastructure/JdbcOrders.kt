@@ -203,6 +203,14 @@ class JdbcOrders(
             .query(String::class.java)
             .single()
 
+    /** The phone and (optional) name of a customer, for their order messages. */
+    fun customerContact(id: CustomerId): Pair<String, String?> =
+        jdbc
+            .sql("SELECT phone, name FROM customers WHERE id = :id")
+            .param("id", id.value)
+            .query { rs, _ -> rs.getString("phone") to rs.getString("name") }
+            .single()
+
     /** Inserts an order with its lines and its first status entry. */
     fun insert(
         order: OrderRow,

@@ -692,6 +692,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["log"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/orders/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["forOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/preferences/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myPreferences"];
+        put: operations["savePreferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["templates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateTemplate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{orderId}/cancel": {
         parameters: {
             query?: never;
@@ -1878,6 +1974,42 @@ export interface components {
             /** Format: uuid */
             userId: string;
         };
+        NotificationLogView: {
+            last24h: {
+                [key: string]: number;
+            };
+            messages: components["schemas"]["NotificationView"][];
+        };
+        NotificationView: {
+            address: string;
+            /** Format: int32 */
+            attempts: number;
+            audience: string;
+            channel: string;
+            /** Format: date-time */
+            createdAt?: string | null;
+            eventType?: string | null;
+            /** Format: uuid */
+            fallbackOf?: string | null;
+            /** Format: uuid */
+            id: string;
+            language: string;
+            lastError?: string | null;
+            /** Format: date-time */
+            nextAttemptAt?: string | null;
+            /** Format: uuid */
+            orderId?: string | null;
+            provider?: string | null;
+            recipient: string;
+            replacedBySms: boolean;
+            senderName: string;
+            /** Format: date-time */
+            sentAt?: string | null;
+            status: string;
+            subject?: string | null;
+            templateKey: string;
+            text: string;
+        };
         OpsExceptionView: {
             /** Format: uuid */
             cityId: string;
@@ -2051,6 +2183,16 @@ export interface components {
             perOrderFeePaise: number;
             /** @enum {string} */
             plan: "FULFIL" | "STOREFRONT";
+        };
+        PreferencesBody: {
+            language?: string | null;
+            smsEnabled?: boolean;
+            whatsappEnabled?: boolean;
+        };
+        PreferencesView: {
+            language?: string | null;
+            smsEnabled: boolean;
+            whatsappEnabled: boolean;
         };
         QuoteBody: {
             /** @enum {string} */
@@ -2449,6 +2591,26 @@ export interface components {
                 [key: string]: number;
             };
             status: string;
+        };
+        TemplateEditBody: {
+            active?: boolean;
+            body: string;
+            reason: string;
+            smallPrint?: string | null;
+            subject?: string | null;
+        };
+        TemplateView: {
+            active: boolean;
+            audience: string;
+            body: string;
+            channel?: string | null;
+            /** Format: uuid */
+            id: string;
+            key: string;
+            language: string;
+            placeholders: string[];
+            smallPrint?: string | null;
+            subject?: string | null;
         };
         ThemeView: {
             accentColour?: string | null;
@@ -3772,6 +3934,166 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MeView"];
+                };
+            };
+        };
+    };
+    log: {
+        parameters: {
+            query?: {
+                cityId?: string;
+                orderId?: string;
+                status?: "QUEUED" | "SENT" | "FAILED" | "SKIPPED";
+                audience?: "CUSTOMER" | "BRAND" | "STOCKIST" | "OPS" | "USER";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NotificationLogView"];
+                };
+            };
+        };
+    };
+    forOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NotificationView"][];
+                };
+            };
+        };
+    };
+    myPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PreferencesView"];
+                };
+            };
+        };
+    };
+    savePreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferencesBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PreferencesView"];
+                };
+            };
+        };
+    };
+    templates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TemplateView"][];
+                };
+            };
+        };
+    };
+    updateTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateEditBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TemplateView"];
+                };
+            };
+        };
+    };
+    retry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NotificationView"];
                 };
             };
         };

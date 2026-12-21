@@ -3,7 +3,10 @@
 
 package com.microstock.dispatch.application
 
+import com.microstock.dispatch.api.DISPATCH_MODULE
+import com.microstock.dispatch.api.PackDeadlineMissed
 import com.microstock.dispatch.infrastructure.JdbcAssignments
+import com.microstock.shared.api.events.EventOutbox
 import org.slf4j.LoggerFactory
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
@@ -41,6 +44,7 @@ class DispatchJobSteps(
     private val assignments: JdbcAssignments,
     private val reassigner: Reassigner,
     private val trips: TripService,
+    private val outbox: EventOutbox,
 ) {
     /** DSP-03: the stockist missed the pack deadline; the part goes to the next candidate (or to ops). */
     @Transactional
@@ -48,7 +52,12 @@ class DispatchJobSteps(
         val row = assignments.find(id, forUpdate = true) ?: return
         if (row.status != com.microstock.dispatch.domain.AssignmentStatus.ASSIGNED || row.deadlineMissed) return
         assignments.markDeadlineMissed(id)
-        reassigner.reassign(row.copy(deadlineMissed = true), "Pack deadline missed", deadlineMissed = true)
+        val moved = reassigner.reassign(row.copy(deadlineMissed = true), "Pack deadline missed", deadlineMissed = true)
+        // Notifications reminds the stockist; the customer hears only if nobody could take it (AssignmentFailed).
+        outbox.append(
+            DISPATCH_MODULE,
+            PackDeadlineMissed(row.orderId, row.brandId, row.stockistId, row.packDeadline, moved != null, row.cityId),
+        )
     }
 
     /** DSP-04: plans a slot whose planning time has come. */

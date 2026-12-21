@@ -70,6 +70,10 @@ enum class SettingKey(
 
     // Capacity of a stockist who has not set their own "most orders per pickup" yet (design K5 default).
     DISPATCH_DEFAULT_MAX_ORDERS_PER_SLOT("dispatch.defaultMaxOrdersPerSlot", SettingType.COUNT, "Dispatch (DSP-01)"),
+
+    // NTF-04: messages are queued and retried. The handover names no numbers; values seeded in step 6.
+    NOTIFICATIONS_MAX_ATTEMPTS("notifications.maxAttempts", SettingType.COUNT, "Notifications (NTF-04)"),
+    NOTIFICATIONS_RETRY_MINUTES("notifications.retryMinutes", SettingType.MINUTES, "Notifications (NTF-04)"),
     SUPPORT_AUTO_RESHIP_LIMIT(
         "support.autoReshipLimit",
         SettingType.MONEY_PAISE,
