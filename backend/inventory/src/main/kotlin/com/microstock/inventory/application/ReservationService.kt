@@ -37,6 +37,7 @@ import com.microstock.shared.api.errors.NotFoundException
 import com.microstock.shared.api.errors.ValidationException
 import com.microstock.shared.api.events.EventOutbox
 import com.microstock.shared.api.ids.AreaId
+import com.microstock.shared.api.ids.CityId
 import com.microstock.shared.api.ids.OrderId
 import com.microstock.shared.api.ids.ReservationId
 import com.microstock.shared.api.ids.SkuId
@@ -65,6 +66,12 @@ class ReservationService(
         skuId: SkuId,
         areaId: AreaId,
     ): Int = levels.inArea(skuId, areaId)
+
+    @Transactional(readOnly = true)
+    override fun availabilityInCity(
+        skuId: SkuId,
+        cityId: CityId,
+    ): Int = levels.inCity(skuId, cityId)
 
     @Transactional(readOnly = true)
     override fun availabilityAtStockist(

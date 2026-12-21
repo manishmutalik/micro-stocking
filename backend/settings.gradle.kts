@@ -26,5 +26,6 @@ include(
     "dispatch", // Module 5 (step 5: availability, assignments, pick lists, slots, trips, areas)
     "delivery", // Module 6 (step 5: carrier adapters, fake carrier, manual booking, webhooks)
     "notifications", // Module 8 (step 6: templates, queue, WhatsApp/SMS/email channels, preferences)
+    "integration-shopify", // Module 9 (step 7: Shopify connections, SKU map, order import, stock and tracking back)
     "app", // Entry point: wires every module
 )

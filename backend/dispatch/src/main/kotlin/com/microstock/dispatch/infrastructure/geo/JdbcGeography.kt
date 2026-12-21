@@ -48,6 +48,17 @@ class JdbcGeography(
             .optional()
             .orElse(null)
 
+    override fun areasForPostcode(
+        cityId: CityId,
+        postcode: String,
+    ): List<AreaSummary> =
+        jdbc
+            .sql("SELECT id, city_id, name, status FROM areas WHERE city_id = :cityId AND :code = ANY (postcodes) ORDER BY name")
+            .param("cityId", cityId.value)
+            .param("code", postcode.trim())
+            .query { rs, _ -> area(rs) }
+            .list()
+
     override fun cities(): List<CitySummary> =
         jdbc
             .sql("SELECT id, name, timezone FROM cities ORDER BY name")

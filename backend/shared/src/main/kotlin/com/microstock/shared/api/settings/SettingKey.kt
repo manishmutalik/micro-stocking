@@ -58,6 +58,12 @@ enum class SettingKey(
     INVENTORY_LOW_STOCK_UNITS("inventory.lowStockUnits", SettingType.COUNT, "Inventory (LowStock alert, brand portal stock)"),
     SHOPIFY_STOCK_BUFFER("shopify.stockBuffer", SettingType.COUNT, "Shopify integration (SHP-04)"),
 
+    // Shopify flow 4 ("debounced") and the sync queue. The handover names no numbers; values seeded in step 7.
+    SHOPIFY_STOCK_SYNC_DELAY_MINUTES("shopify.stockSyncDelayMinutes", SettingType.MINUTES, "Shopify integration (stock out)"),
+    SHOPIFY_SYNC_MAX_ATTEMPTS("shopify.syncMaxAttempts", SettingType.COUNT, "Shopify integration (stock and tracking out)"),
+    SHOPIFY_SYNC_RETRY_MINUTES("shopify.syncRetryMinutes", SettingType.MINUTES, "Shopify integration (stock and tracking out)"),
+    SHOPIFY_LINK_CODE_VALID_MINUTES("shopify.linkCodeValidMinutes", SettingType.MINUTES, "Shopify integration (install)"),
+
     // DSP-04: trips are planned this long before each slot; it is also the pack deadline and the
     // same-day order cut-off. Manish set 60 minutes on 2026-12-21 (to shorten once packing times are known).
     DISPATCH_PLAN_LEAD_MINUTES("dispatch.planLeadMinutes", SettingType.MINUTES, "Dispatch (DSP-04), Orders (ORD-04 cut-off)"),

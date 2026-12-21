@@ -16,5 +16,8 @@
     "@types/node": "^22",
     "eslint": "10.17.0",
     "typescript": "6.0.3"
+  },
+  "dependencies": {
+    "@shopify/shopify-api": "^15.2.0"
   }
 }

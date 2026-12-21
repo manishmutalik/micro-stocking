@@ -58,6 +58,18 @@ class StockLevels(
         val batches = ledger.forSku(skuId).filter { it.stockistId in stockists }
         return Allocation.sellableUnits(batches.map { it.stock() }, today, minDays)
     }
+
+    /** INV-06 / INV-07: sellable units of [skuId] across every verified stockist of one city. */
+    fun inCity(
+        skuId: SkuId,
+        cityId: CityId,
+    ): Int {
+        val today = context.today(cityId)
+        val minDays = context.minDaysAtDispatch(cityId)
+        val stockists = context.assignableStockists(cityId).map { it.id }.toSet()
+        val batches = ledger.forSku(skuId).filter { it.stockistId in stockists }
+        return Allocation.sellableUnits(batches.map { it.stock() }, today, minDays)
+    }
 }
 
 /**

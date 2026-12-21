@@ -28,7 +28,7 @@ data class CustomerRow(
     val id: CustomerId,
     val cityId: CityId,
     val brandId: BrandId,
-    val userId: UserId,
+    val userId: UserId?,
     val phone: String,
 )
 
@@ -67,6 +67,8 @@ data class OrderRow(
     val trackingToken: String,
     val instructions: String?,
     val placedAt: Instant,
+    val channel: String = "STOREFRONT",
+    val externalRef: String? = null,
 )
 
 /** A line of an order, priced when placed. */
@@ -127,16 +129,52 @@ class JdbcOrders(
             .sql("SELECT * FROM customers WHERE brand_id = :brandId AND user_id = :userId")
             .param("brandId", brandId.value)
             .param("userId", userId.value)
-            .query { rs, _ ->
-                CustomerRow(
-                    CustomerId(rs.getObject("id", UUID::class.java)),
-                    CityId(rs.getObject("city_id", UUID::class.java)),
-                    BrandId(rs.getObject("brand_id", UUID::class.java)),
-                    UserId(rs.getObject("user_id", UUID::class.java)),
-                    rs.getString("phone"),
-                )
-            }.single()
+            .query { rs, _ -> customerRow(rs) }
+            .single()
     }
+
+    /**
+     * The brand's customer known by an outside reference (a Shopify customer, who never signs in here),
+     * created on first order and given the latest phone and name (ORD-06, SHP-02).
+     */
+    fun findOrCreateExternalCustomer(
+        brandId: BrandId,
+        cityId: CityId,
+        externalRef: String,
+        phone: String,
+        name: String?,
+    ): CustomerRow {
+        jdbc
+            .sql(
+                """
+                INSERT INTO customers (id, city_id, brand_id, external_ref, phone, name)
+                VALUES (:id, :cityId, :brandId, :ref, :phone, :name)
+                ON CONFLICT (brand_id, external_ref) WHERE external_ref IS NOT NULL
+                DO UPDATE SET phone = excluded.phone, name = COALESCE(excluded.name, customers.name)
+                """.trimIndent(),
+            ).param("id", CustomerId.new().value)
+            .param("cityId", cityId.value)
+            .param("brandId", brandId.value)
+            .param("ref", externalRef)
+            .param("phone", phone)
+            .param("name", name)
+            .update()
+        return jdbc
+            .sql("SELECT * FROM customers WHERE brand_id = :brandId AND external_ref = :ref")
+            .param("brandId", brandId.value)
+            .param("ref", externalRef)
+            .query { rs, _ -> customerRow(rs) }
+            .single()
+    }
+
+    private fun customerRow(rs: ResultSet) =
+        CustomerRow(
+            CustomerId(rs.getObject("id", UUID::class.java)),
+            CityId(rs.getObject("city_id", UUID::class.java)),
+            BrandId(rs.getObject("brand_id", UUID::class.java)),
+            rs.getObject("user_id", UUID::class.java)?.let(::UserId),
+            rs.getString("phone"),
+        )
 
     /** Saves a new address for [customer]. */
     fun insertAddress(
@@ -222,11 +260,11 @@ class JdbcOrders(
                 INSERT INTO orders (id, city_id, brand_id, channel, cart_id, customer_id, address_id, area_id,
                     delivery_option, slot_date, window_start, window_end, status, items_paise,
                     customer_delivery_fee_paise, brand_delivery_fee_paise, express_fee_paise, total_paise, applied_settings,
-                    delivery_fee_policy, tracking_token, instructions, placed_at)
-                VALUES (:id, :cityId, :brandId, 'STOREFRONT', :cartId, :customerId, :addressId, :areaId,
+                    delivery_fee_policy, tracking_token, instructions, placed_at, external_ref)
+                VALUES (:id, :cityId, :brandId, :channel, :cartId, :customerId, :addressId, :areaId,
                     :option, :slotDate, :windowStart, :windowEnd, :status, :items,
                     :customerFee, :brandFee, :expressFee, :total, CAST(:settings AS jsonb),
-                    :policy, :token, :instructions, :placedAt)
+                    :policy, :token, :instructions, :placedAt, :externalRef)
                 """.trimIndent(),
             ).params(orderParams(order))
             .update()
@@ -258,6 +296,8 @@ class JdbcOrders(
             "token" to order.trackingToken,
             "instructions" to order.instructions,
             "placedAt" to java.sql.Timestamp.from(order.placedAt),
+            "channel" to order.channel,
+            "externalRef" to order.externalRef,
         )
 
     private fun insertLine(
@@ -293,6 +333,19 @@ class JdbcOrders(
         jdbc
             .sql("SELECT * FROM orders WHERE id = :id" + if (lock) " FOR UPDATE" else "")
             .param("id", id.value)
+            .query { rs, _ -> order(rs) }
+            .optional()
+            .orElse(null)
+
+    /** The brand's order imported from the outside order [externalRef], or null (SHP-01). */
+    fun findByExternalRef(
+        brandId: BrandId,
+        externalRef: String,
+    ): OrderRow? =
+        jdbc
+            .sql("SELECT * FROM orders WHERE brand_id = :brandId AND external_ref = :ref")
+            .param("brandId", brandId.value)
+            .param("ref", externalRef)
             .query { rs, _ -> order(rs) }
             .optional()
             .orElse(null)
@@ -496,5 +549,7 @@ class JdbcOrders(
             trackingToken = rs.getString("tracking_token"),
             instructions = rs.getString("instructions"),
             placedAt = rs.getTimestamp("placed_at").toInstant(),
+            channel = rs.getString("channel"),
+            externalRef = rs.getString("external_ref"),
         )
 }
