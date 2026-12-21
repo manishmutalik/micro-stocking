@@ -1,0 +1,32 @@
+# Shopify app configuration (Module 9). Push it with `shopify app deploy` once the app exists in the
+# Partner dashboard: fill in client_id and replace the example address with the app's real one.
+client_id = "REPLACE_WITH_CLIENT_ID"
+name = "Micro Stockist same-day delivery"
+application_url = "https://micro-stockist-shopify-npqr.onrender.com"
+embedded = true
+
+[access_scopes]
+# Keep in step with DEFAULT_SCOPES in src/config.ts.
+scopes = "read_products,read_inventory,write_inventory,read_locations,write_locations,read_orders,read_merchant_managed_fulfillment_orders,write_merchant_managed_fulfillment_orders,write_shipping"
+# Shopify-managed install: the app gets its token by token exchange (ADR 0018), no OAuth redirect.
+use_legacy_install_flow = false
+
+[auth]
+redirect_urls = ["https://micro-stockist-shopify-npqr.onrender.com/auth/callback"]
+
+[webhooks]
+api_version = "2026-10"
+
+[[webhooks.subscriptions]]
+topics = ["app/uninstalled", "orders/create", "orders/paid", "orders/cancelled"]
+uri = "/webhooks"
+
+[[webhooks.subscriptions]]
+compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+uri = "/webhooks"
+
+[pos]
+embedded = false
+
+[build]
+automatically_update_urls_on_dev = false
