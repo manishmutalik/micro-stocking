@@ -79,3 +79,10 @@ microstock:
     # Local folder for stock photos until the S3 bucket exists (see inventory README).
     storage-dir: ${MICROSTOCK_INVENTORY_STORAGE_DIR:${java.io.tmpdir}/microstock-stock-photos}
     reservation-expiry-interval: 30s
+  dispatch:
+    # Missed pack deadlines (DSP-03) and slot planning (DSP-04) are checked this often.
+    job-interval: 60s
+  delivery:
+    fake:
+      # The test carrier signs its webhooks with this key. Empty = the test carrier rejects every webhook.
+      webhook-secret: ${MICROSTOCK_FAKE_CARRIER_SECRET:}

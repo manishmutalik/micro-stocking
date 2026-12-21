@@ -81,7 +81,7 @@ class ReservationsIT : InventoryTestSupport() {
 
         jdbc.sql("UPDATE reservations SET expires_at = now() - interval '1 minute' WHERE id = :id").param("id", hold.id.value).update()
         expiryJob.run()
-        assertThat(inventory.reservationForOrder(hold.orderId)!!.status).isEqualTo(ReservationStatus.EXPIRED)
+        assertThat(inventory.reservationsForOrder(hold.orderId).single().status).isEqualTo(ReservationStatus.EXPIRED)
         assertThat(inventory.availabilityAtStockist(sku, asha)).isEqualTo(8)
         assertThatThrownBy { inventory.confirm(hold.id) }.hasFieldOrPropertyWithValue("code", InventoryErrors.RESERVATION_CLOSED)
     }

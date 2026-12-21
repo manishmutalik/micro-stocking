@@ -1,5 +1,5 @@
 /**
- * The upload queue (STK-01): every receive and count is saved on the phone first and uploaded in the
+ * The upload queue (STK-01): every receive, count, pack and handover is saved on the phone first and uploaded in the
  * background; uploads retry until the server confirms them. Each job carries an idempotency key, so a
  * retry after a dropped connection is never recorded twice (ADR 0007).
  *
@@ -15,8 +15,15 @@ import { readJson, writeJson } from "./storage";
 
 const QUEUE_KEY = "upload_queue";
 
-/** What a job uploads. */
-export type JobKind = "receive" | "count";
+/** What a job uploads: a received delivery, a stock count, a packed order or a handover to the rider. */
+export type JobKind = "receive" | "count" | "packed" | "handover";
+
+const PATHS: Record<JobKind, (id: string) => string> = {
+  receive: (id) => `/api/v1/inbound-notes/${id}/receive`,
+  count: (id) => `/api/v1/stock-counts/${id}/submit`,
+  packed: (id) => `/api/v1/packs/${id}/packed`,
+  handover: (id) => `/api/v1/trips/${id}/handover`,
+};
 
 /** One saved piece of work waiting to upload. */
 export interface Job {
@@ -123,10 +130,7 @@ async function attempt(job: Job, token: string): Promise<Outcome> {
     if (uploaded.kind !== "done") return uploaded;
     photoKey = uploaded.key;
   }
-  const path =
-    job.kind === "receive"
-      ? `/api/v1/inbound-notes/${job.targetId}/receive`
-      : `/api/v1/stock-counts/${job.targetId}/submit`;
+  const path = PATHS[job.kind](job.targetId);
   const response = await fetch(`${backendUrl}${path}`, {
     method: "POST",
     headers: {

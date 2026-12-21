@@ -1,7 +1,7 @@
 /**
- * Home ("Today at a glance", K1 layout): deliveries waiting to be received, the stock count, and
- * whether everything has uploaded. Shows the phone's saved copy at once and refreshes it when online.
- * Orders to pack and the next pickup join in step 5.
+ * Home ("Today at a glance", K1 layout): orders to pack, the next pickup, deliveries waiting to be
+ * received, the stock count, availability, and whether everything has uploaded. Shows the phone's saved
+ * copy at once and refreshes it when online.
  *
  * Feature: home. App: Stockist app. Rules: STK-01 (works offline), STK-02 (large buttons, few words).
  */
@@ -10,22 +10,37 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { theme } from "../../theme";
 import { api } from "../apply/session";
 import { BigButton, Card, Pill, text } from "../apply/ui";
+import { loadDispatch, timeOf } from "../dispatch/load";
+import type { DispatchStrings } from "../dispatch/strings";
 import type { StockStrings } from "../stock/strings";
-import { cache, type Count, type Note, type StockistSession } from "../sync/cache";
+import {
+  cache,
+  type Count,
+  type Note,
+  type PackOrder,
+  type Pickup,
+  type StockistSession,
+} from "../sync/cache";
 import type { Sync } from "../sync/useSync";
+
+/** Screens that open from home. */
+export type HomeTarget = "pack" | "handover" | "receive" | "count" | "availability";
 
 /** Props for {@link HomeScreen}. */
 export interface HomeScreenProps {
   readonly session: StockistSession;
   readonly t: StockStrings;
+  readonly d: DispatchStrings;
   readonly sync: Sync;
-  readonly onOpen: (screen: "receive" | "count") => void;
+  readonly onOpen: (screen: HomeTarget) => void;
   readonly onSignOut: () => void;
 }
 
 /** The home screen. */
-export function HomeScreen({ session, t, sync, onOpen, onSignOut }: HomeScreenProps) {
+export function HomeScreen({ session, t, d, sync, onOpen, onSignOut }: HomeScreenProps) {
   const [notes, setNotes] = useState<Note[]>([]);
+  const [toPack, setToPack] = useState<PackOrder[]>([]);
+  const [pickup, setPickup] = useState<Pickup>();
   const [count, setCount] = useState<Count | null>(null);
   const [progress, setProgress] = useState(0);
 
@@ -34,6 +49,10 @@ export function HomeScreen({ session, t, sync, onOpen, onSignOut }: HomeScreenPr
       setNotes(n);
       setCount(c);
       if (c) void cache.countProgress(c.id).then((p) => setProgress(Object.keys(p).length));
+    });
+    void loadDispatch(session).then((r) => {
+      setToPack(r.toPack);
+      setPickup(r.pickups.find((p) => p.status !== "PICKED_UP"));
     });
   }, [session, sync.jobs.length]);
 
@@ -47,6 +66,20 @@ export function HomeScreen({ session, t, sync, onOpen, onSignOut }: HomeScreenPr
       </View>
 
       <Tile
+        icon="🛍️"
+        title={d.toPack}
+        detail={toPack.length > 0 ? d.ordersToPack(toPack.length) : d.nothingToPack}
+        onPress={() => onOpen("pack")}
+        highlight={toPack.length > 0}
+      />
+      <Tile
+        icon="🛵"
+        title={d.nextPickup}
+        detail={pickup ? d.pickupAt(timeOf(pickup.slotStartsAt), pickup.orders.length) : d.noPickup}
+        onPress={() => onOpen("handover")}
+        highlight={pickup?.status === "BOOKED"}
+      />
+      <Tile
         icon="📦"
         title={t.toReceive}
         detail={notes.length > 0 ? t.deliveries(notes.length) : t.noDeliveries}
@@ -59,6 +92,13 @@ export function HomeScreen({ session, t, sync, onOpen, onSignOut }: HomeScreenPr
         detail={count ? t.continueCount(progress, count.linesTotal) : t.startCount}
         onPress={() => onOpen("count")}
         highlight={count !== null}
+      />
+      <Tile
+        icon="🗓️"
+        title={d.availability}
+        detail={d.availabilityTitle}
+        onPress={() => onOpen("availability")}
+        highlight={false}
       />
 
       <Card>

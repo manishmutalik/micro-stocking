@@ -4,6 +4,86 @@
  */
 
 export interface paths {
+    "/api/v1/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_1"];
+        put?: never;
+        post: operations["create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/areas/{areaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update_3"];
+        trace?: never;
+    };
+    "/api/v1/areas/{areaId}/commitments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["commit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignments/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["history_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignments/{orderId}/override": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["override"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/otp/request": {
         parameters: {
             query?: never;
@@ -75,7 +155,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -324,6 +404,54 @@ export interface paths {
         patch: operations["decide_1"];
         trace?: never;
     };
+    "/api/v1/carriers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_5"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/carriers/fake/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["simulate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/carriers/{code}/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/carts/{id}": {
         parameters: {
             query?: never;
@@ -395,9 +523,89 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_4"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dispatch/stockists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["assignable"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exceptions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exceptions/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/failed-deliveries/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resolveFailure"];
         delete?: never;
         options?: never;
         head?: never;
@@ -413,7 +621,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["plan"];
+        post: operations["plan_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -445,7 +653,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["cancel"];
+        post: operations["cancel_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -478,6 +686,86 @@ export interface paths {
         get: operations["me"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/refund-delivery-fee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["refundDeliveryFee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/packs/{assignmentId}/cant-fulfil": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cantFulfil"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/packs/{assignmentId}/packed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["packed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/packs/{assignmentId}/scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["scan"];
         delete?: never;
         options?: never;
         head?: never;
@@ -539,7 +827,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -590,6 +878,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["addImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["slots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/slots/{slotId}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/slots/{slotId}/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["trips"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -740,6 +1076,22 @@ export interface paths {
         patch: operations["decide"];
         trace?: never;
     };
+    "/api/v1/stockists/{stockistId}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["availability"];
+        put: operations["setAvailability"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stockists/{stockistId}/inbound-notes": {
         parameters: {
             query?: never;
@@ -748,6 +1100,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["openForStockist"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stockists/{stockistId}/pick-list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["pickList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stockists/{stockistId}/pickups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["pickups"];
         put?: never;
         post?: never;
         delete?: never;
@@ -932,10 +1316,79 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trips/{tripId}/book": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["book"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{tripId}/booking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["booking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{tripId}/handover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handover"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AreaDetailView: {
+            boundary: components["schemas"]["GeoPoint"][];
+            /** Format: uuid */
+            cityId: string;
+            commitments: components["schemas"]["CommitmentView"][];
+            /** Format: uuid */
+            id: string;
+            name: string;
+            opening: components["schemas"]["AreaOpeningCheck"];
+            status: string;
+        };
+        AreaOpeningCheck: {
+            /** Format: int32 */
+            approvedStockists: number;
+            canOpen: boolean;
+            /** Format: int32 */
+            qualifyingBrands: number;
+            reasons: string[];
+            /** Format: int32 */
+            requiredBrands: number;
+        };
         AreaRef: {
             /** Format: uuid */
             id: string;
@@ -946,6 +1399,61 @@ export interface components {
             id: string;
             name: string;
             status: string;
+        };
+        AssignmentView: {
+            assignedBy: string;
+            /** Format: date-time */
+            createdAt?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            packDeadline: string;
+            packPhotoKey?: string | null;
+            /** Format: date-time */
+            packedAt?: string | null;
+            /** Format: int32 */
+            part: number;
+            reason?: string | null;
+            scoreBreakdown: {
+                [key: string]: unknown;
+            };
+            /** Format: double */
+            scoreTotal?: number | null;
+            status: string;
+            /** Format: uuid */
+            stockistId: string;
+            stockistName: string;
+        };
+        AvailabilityInput: {
+            days: ("MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY")[];
+            /** Format: date */
+            leaveFrom?: string | null;
+            /** Format: date */
+            leaveUntil?: string | null;
+            /** Format: int32 */
+            maxOrdersPerSlot: number;
+            /** Format: time-local */
+            packFrom: string;
+            /** Format: time-local */
+            packUntil: string;
+        };
+        AvailabilityView: {
+            days: ("MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY")[];
+            /** Format: date */
+            leaveFrom?: string | null;
+            /** Format: date */
+            leaveUntil?: string | null;
+            /** Format: int32 */
+            maxOrdersPerSlot: number;
+            /** Format: time-local */
+            packFrom: string;
+            /** Format: time-local */
+            packUntil: string;
+            saved: boolean;
+            /** Format: uuid */
+            stockistId: string;
+            /** Format: date-time */
+            updatedAt?: string | null;
         };
         BatchStockView: {
             /** Format: uuid */
@@ -966,6 +1474,35 @@ export interface components {
             /** Format: uuid */
             stockistId: string;
             stockistName: string;
+        };
+        BoardTripView: {
+            areaName: string;
+            carrierCode?: string | null;
+            column: string;
+            /** Format: int32 */
+            drops: number;
+            /** Format: uuid */
+            id?: string | null;
+            orders: string[];
+            /** Format: int64 */
+            pricePaise?: number | null;
+            /** Format: uuid */
+            stockistId: string;
+            stockistName: string;
+            tripCode?: string | null;
+        };
+        BookingView: {
+            bookedBy: string;
+            carrierCode: string;
+            externalId?: string | null;
+            failureReason?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            pricePaise?: number | null;
+            status: string;
+            /** Format: uuid */
+            tripId: string;
         };
         BrandCheckView: {
             /** @enum {string} */
@@ -1095,6 +1632,18 @@ export interface components {
             /** Format: date-time */
             verifiedAt?: string | null;
         };
+        CantFulfilBody: {
+            reason?: string | null;
+        };
+        CarrierRow: {
+            /** Format: uuid */
+            cityId: string;
+            code: string;
+            enabled: boolean;
+            mode: string;
+            name: string;
+            supportsMultiDrop: boolean;
+        };
         CartBody: {
             lines?: components["schemas"]["CartLineBody"][];
         };
@@ -1208,6 +1757,20 @@ export interface components {
             state: string;
             timezone: string;
         };
+        CommitmentBody: {
+            /** Format: uuid */
+            brandId: string;
+            /** Format: int32 */
+            ordersPerMonth: number;
+            reason?: string | null;
+        };
+        CommitmentView: {
+            /** Format: uuid */
+            brandId: string;
+            /** Format: int32 */
+            ordersPerMonth: number;
+            recordedBy: string;
+        };
         ContrastCheck: {
             adjusted: boolean;
             fellBackToDefault: boolean;
@@ -1219,6 +1782,13 @@ export interface components {
             batchId: string;
             /** Format: int32 */
             countedUnits: number;
+        };
+        CreateAreaInput: {
+            boundary: components["schemas"]["GeoPoint"][];
+            /** Format: uuid */
+            cityId: string;
+            name: string;
+            reason?: string | null;
         };
         DeliveryOptionView: {
             /** Format: int64 */
@@ -1237,6 +1807,19 @@ export interface components {
             sizeBytes: number;
             /** Format: date-time */
             uploadedAt: string;
+        };
+        ExceptionsInboxView: {
+            open: components["schemas"]["OpsExceptionView"][];
+            resolved: components["schemas"]["OpsExceptionView"][];
+        };
+        GeoPoint: {
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+        };
+        HandoverBody: {
+            photoKey?: string | null;
         };
         InboundNoteView: {
             areaName?: string | null;
@@ -1273,6 +1856,13 @@ export interface components {
             logoUrl: string;
             suggestedColours: string[];
         };
+        ManualBookingInput: {
+            carrierCode: string;
+            externalId?: string | null;
+            /** Format: int64 */
+            pricePaise?: number | null;
+            reason?: string | null;
+        };
         MeView: {
             /** Format: uuid */
             brandId?: string | null;
@@ -1287,6 +1877,46 @@ export interface components {
             stockistId?: string | null;
             /** Format: uuid */
             userId: string;
+        };
+        OpsExceptionView: {
+            /** Format: uuid */
+            cityId: string;
+            /** Format: date-time */
+            createdAt: string;
+            data: {
+                [key: string]: unknown;
+            };
+            detail: string;
+            /** Format: date-time */
+            dueAt?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "ASSIGNMENT_FAILED" | "PACK_DEADLINE_MISSED" | "DELIVERY_FAILED" | "STOCK_MISMATCH" | "CUSTOMER_ISSUE" | "SHOPIFY_SYNC";
+            kindLabel: string;
+            module: string;
+            /** Format: uuid */
+            orderId?: string | null;
+            referenceId: string;
+            referenceType: string;
+            resolution?: string | null;
+            /** Format: date-time */
+            resolvedAt?: string | null;
+            resolvedBy?: string | null;
+            status: string;
+            suggestedAction: string;
+            suggestedLabel: string;
+            title: string;
+        };
+        OpsOrderResult: {
+            /** Format: uuid */
+            orderId: string;
+            /** Format: int64 */
+            refundedPaise: number;
+            status: string;
+        };
+        OpsReasonBody: {
+            reason?: string | null;
         };
         OtpRequestBody: {
             phone: string;
@@ -1305,6 +1935,16 @@ export interface components {
             challengeId: string;
             code: string;
         };
+        OverrideBody: {
+            /** Format: int32 */
+            part?: number | null;
+            reason?: string | null;
+            /** Format: uuid */
+            stockistId: string;
+        };
+        PackedBody: {
+            photoKey?: string | null;
+        };
         PaymentSummary: {
             /** Format: int64 */
             amountPaise: number;
@@ -1322,6 +1962,60 @@ export interface components {
         };
         PhotoView: {
             key: string;
+        };
+        PickBatchView: {
+            batchNumber: string;
+            /** Format: date */
+            expiryDate: string;
+            /** Format: int32 */
+            quantity: number;
+        };
+        PickCheck: {
+            ok: boolean;
+            /** @enum {string|null} */
+            problem?: "NOT_IN_ORDER" | "WRONG_BATCH" | "SHORT_DATED" | null;
+            reason?: string | null;
+        };
+        PickLineView: {
+            batches: components["schemas"]["PickBatchView"][];
+            name: string;
+            packSize: string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: uuid */
+            skuId: string;
+        };
+        PickListOrderView: {
+            /** Format: uuid */
+            assignmentId: string;
+            brandName: string;
+            channel: string;
+            instructions?: string | null;
+            lines: components["schemas"]["PickLineView"][];
+            orderCode: string;
+            /** Format: date-time */
+            packDeadline: string;
+            /** Format: date-time */
+            packedAt?: string | null;
+            /** Format: uuid */
+            slotId: string;
+            status: string;
+        };
+        PickupOrderView: {
+            brandName: string;
+            orderCode: string;
+            ready: boolean;
+        };
+        PickupView: {
+            carrierCode?: string | null;
+            orders: components["schemas"]["PickupOrderView"][];
+            qrText: string;
+            /** Format: date-time */
+            slotStartsAt: string;
+            status: string;
+            tripCode: string;
+            /** Format: uuid */
+            tripId: string;
         };
         PlanChangeBody: {
             /** @enum {string} */
@@ -1394,6 +2088,14 @@ export interface components {
             /** Format: date */
             date: string;
         };
+        ResolveExceptionBody: {
+            reason: string;
+        };
+        ResolveFailureBody: {
+            /** @enum {string} */
+            cause: "CUSTOMER_UNAVAILABLE" | "WRONG_ADDRESS" | "REFUSED" | "CARRIER_DAMAGE" | "CARRIER_LOSS" | "PACKING_ERROR" | "UNKNOWN";
+            note?: string | null;
+        };
         ReturnRequestInput: {
             /** Format: uuid */
             batchId?: string | null;
@@ -1439,6 +2141,11 @@ export interface components {
             address?: components["schemas"]["SavedAddressView"] | null;
             phoneLast4: string;
         };
+        ScanBody: {
+            batchNumber: string;
+            /** Format: uuid */
+            skuId: string;
+        };
         SettingView: {
             /** Format: uuid */
             cityId?: string | null;
@@ -1451,6 +2158,18 @@ export interface components {
             updatedBy?: string | null;
             usedBy: string;
             value?: string | null;
+        };
+        SimulateBody: {
+            /** Format: int32 */
+            dropSequence?: number | null;
+            /** @enum {string|null} */
+            failureCause?: "CUSTOMER_UNAVAILABLE" | "WRONG_ADDRESS" | "REFUSED" | "CARRIER_DAMAGE" | "CARRIER_LOSS" | "PACKING_ERROR" | "UNKNOWN" | null;
+            otpVerified?: boolean;
+            /** @enum {string} */
+            status: "PICKED_UP" | "OUT_FOR_DELIVERY" | "DELIVERED" | "FAILED";
+            /** Format: uuid */
+            tripId: string;
+            withPhoto?: boolean;
         };
         SkuBody: {
             barcode: string;
@@ -1522,6 +2241,37 @@ export interface components {
             updatedAt: string;
             /** Format: int32 */
             weightGrams: number;
+        };
+        SlotBoardView: {
+            carrierShares: {
+                [key: string]: number;
+            };
+            /** Format: int32 */
+            maxShareBps: number;
+            slot: components["schemas"]["SlotView"];
+            trips: components["schemas"]["BoardTripView"][];
+            unassigned: string[];
+        };
+        SlotView: {
+            /** Format: date */
+            date: string;
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            /** Format: int32 */
+            orders: number;
+            /** Format: int32 */
+            packed: number;
+            /** Format: date-time */
+            planAt: string;
+            /** Format: date-time */
+            plannedAt?: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: time-local */
+            windowEnd: string;
+            /** Format: time-local */
+            windowStart: string;
         };
         SplitSuggestion: {
             /** Format: uuid */
@@ -1631,6 +2381,13 @@ export interface components {
             storagePoint?: string | null;
             /** Format: int32 */
             totalChecks: number;
+        };
+        StockistOptionView: {
+            /** Format: uuid */
+            areaId: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
         };
         StorefrontBody: {
             /** Format: int64 */
@@ -1794,6 +2551,12 @@ export interface components {
             /** Format: int32 */
             toOnHand?: number | null;
         };
+        UpdateAreaInput: {
+            boundary?: components["schemas"]["GeoPoint"][] | null;
+            name?: string | null;
+            reason?: string | null;
+            status?: string | null;
+        };
         UpdateSettingRequest: {
             /** Format: uuid */
             cityId?: string | null;
@@ -1807,6 +2570,10 @@ export interface components {
             decision: "APPROVE" | "REJECT" | "SUSPEND" | "REACTIVATE";
             reason: string;
         };
+        WebhookAnswer: {
+            /** @enum {string} */
+            outcome: "APPLIED" | "DUPLICATE" | "IGNORED" | "REJECTED_NO_PROOF" | "UNKNOWN_BOOKING";
+        };
     };
     responses: never;
     parameters: never;
@@ -1816,6 +2583,152 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_1: {
+        parameters: {
+            query?: {
+                cityId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AreaDetailView"][];
+                };
+            };
+        };
+    };
+    create_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAreaInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AreaDetailView"];
+                };
+            };
+        };
+    };
+    update_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                areaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAreaInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AreaDetailView"];
+                };
+            };
+        };
+    };
+    commit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                areaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommitmentBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AreaDetailView"];
+                };
+            };
+        };
+    };
+    history_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AssignmentView"][];
+                };
+            };
+        };
+    };
+    override: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OverrideBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AssignmentView"][];
+                };
+            };
+        };
+    };
     requestOtp: {
         parameters: {
             query?: never;
@@ -1908,7 +2821,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -2419,6 +3332,78 @@ export interface operations {
             };
         };
     };
+    list_5: {
+        parameters: {
+            query: {
+                cityId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CarrierRow"][];
+                };
+            };
+        };
+    };
+    simulate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulateBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebhookAnswer"];
+                };
+            };
+        };
+    };
+    webhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": string;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebhookAnswer"];
+                };
+            };
+        };
+    };
     get: {
         parameters: {
             query?: never;
@@ -2539,7 +3524,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2559,7 +3544,123 @@ export interface operations {
             };
         };
     };
-    plan: {
+    assignable: {
+        parameters: {
+            query: {
+                cityId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockistOptionView"][];
+                };
+            };
+        };
+    };
+    list_3: {
+        parameters: {
+            query?: {
+                cityId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExceptionsInboxView"];
+                };
+            };
+        };
+    };
+    get_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OpsExceptionView"];
+                };
+            };
+        };
+    };
+    resolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveExceptionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OpsExceptionView"];
+                };
+            };
+        };
+    };
+    resolveFailure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveFailureBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    plan_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -2605,7 +3706,7 @@ export interface operations {
             };
         };
     };
-    cancel: {
+    cancel_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -2671,6 +3772,136 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MeView"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpsReasonBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OpsOrderResult"];
+                };
+            };
+        };
+    };
+    refundDeliveryFee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpsReasonBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OpsOrderResult"];
+                };
+            };
+        };
+    };
+    cantFulfil: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CantFulfilBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    packed: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackedBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PickListOrderView"];
+                };
+            };
+        };
+    };
+    scan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScanBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PickCheck"];
                 };
             };
         };
@@ -2743,7 +3974,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: {
                 cityId?: string;
@@ -2842,6 +4073,73 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SkuView"];
+                };
+            };
+        };
+    };
+    slots: {
+        parameters: {
+            query: {
+                cityId: string;
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SlotView"][];
+                };
+            };
+        };
+    };
+    plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SlotBoardView"];
+                };
+            };
+        };
+    };
+    trips: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SlotBoardView"];
                 };
             };
         };
@@ -3114,6 +4412,54 @@ export interface operations {
             };
         };
     };
+    availability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stockistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AvailabilityView"];
+                };
+            };
+        };
+    };
+    setAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stockistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AvailabilityView"];
+                };
+            };
+        };
+    };
     openForStockist: {
         parameters: {
             query?: never;
@@ -3132,6 +4478,55 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["InboundNoteView"][];
+                };
+            };
+        };
+    };
+    pickList: {
+        parameters: {
+            query?: {
+                slot?: string;
+                date?: string;
+            };
+            header?: never;
+            path: {
+                stockistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PickListOrderView"][];
+                };
+            };
+        };
+    };
+    pickups: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path: {
+                stockistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PickupView"][];
                 };
             };
         };
@@ -3396,6 +4791,80 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TransferView"];
+                };
+            };
+        };
+    };
+    book: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tripId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualBookingInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingView"];
+                };
+            };
+        };
+    };
+    booking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tripId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingView"];
+                };
+            };
+        };
+    };
+    handover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tripId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandoverBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingView"];
                 };
             };
         };

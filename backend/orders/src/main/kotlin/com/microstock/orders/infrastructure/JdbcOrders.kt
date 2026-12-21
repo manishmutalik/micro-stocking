@@ -11,9 +11,7 @@ import com.microstock.shared.api.ids.CartId
 import com.microstock.shared.api.ids.CityId
 import com.microstock.shared.api.ids.CustomerId
 import com.microstock.shared.api.ids.OrderId
-import com.microstock.shared.api.ids.ReservationId
 import com.microstock.shared.api.ids.SkuId
-import com.microstock.shared.api.ids.StockistId
 import com.microstock.shared.api.ids.UserId
 import com.microstock.shared.api.money.Money
 import org.springframework.jdbc.core.simple.JdbcClient
@@ -54,8 +52,6 @@ data class OrderRow(
     val customerId: CustomerId,
     val addressId: UUID,
     val areaId: AreaId,
-    val stockistId: StockistId?,
-    val reservationId: ReservationId?,
     val deliveryOption: DeliveryOption,
     val slotDate: LocalDate,
     val windowStart: LocalTime,
@@ -215,12 +211,12 @@ class JdbcOrders(
         jdbc
             .sql(
                 """
-                INSERT INTO orders (id, city_id, brand_id, channel, cart_id, customer_id, address_id, area_id, stockist_id,
-                    reservation_id, delivery_option, slot_date, window_start, window_end, status, items_paise,
+                INSERT INTO orders (id, city_id, brand_id, channel, cart_id, customer_id, address_id, area_id,
+                    delivery_option, slot_date, window_start, window_end, status, items_paise,
                     customer_delivery_fee_paise, brand_delivery_fee_paise, express_fee_paise, total_paise, applied_settings,
                     delivery_fee_policy, tracking_token, instructions, placed_at)
-                VALUES (:id, :cityId, :brandId, 'STOREFRONT', :cartId, :customerId, :addressId, :areaId, :stockistId,
-                    :reservationId, :option, :slotDate, :windowStart, :windowEnd, :status, :items,
+                VALUES (:id, :cityId, :brandId, 'STOREFRONT', :cartId, :customerId, :addressId, :areaId,
+                    :option, :slotDate, :windowStart, :windowEnd, :status, :items,
                     :customerFee, :brandFee, :expressFee, :total, CAST(:settings AS jsonb),
                     :policy, :token, :instructions, :placedAt)
                 """.trimIndent(),
@@ -239,8 +235,6 @@ class JdbcOrders(
             "customerId" to order.customerId.value,
             "addressId" to order.addressId,
             "areaId" to order.areaId.value,
-            "stockistId" to order.stockistId?.value,
-            "reservationId" to order.reservationId?.value,
             "option" to order.deliveryOption.name,
             "slotDate" to order.slotDate,
             "windowStart" to order.windowStart,
@@ -280,20 +274,6 @@ class JdbcOrders(
             .param("quantity", line.quantity)
             .param("total", line.total.paise)
             .param("position", position)
-            .update()
-    }
-
-    /** Sets the reservation and stockist chosen for the order. */
-    fun setReservation(
-        id: OrderId,
-        reservationId: ReservationId,
-        stockistId: StockistId,
-    ) {
-        jdbc
-            .sql("UPDATE orders SET reservation_id = :reservation, stockist_id = :stockist, updated_at = now() WHERE id = :id")
-            .param("id", id.value)
-            .param("reservation", reservationId.value)
-            .param("stockist", stockistId.value)
             .update()
     }
 
@@ -493,8 +473,6 @@ class JdbcOrders(
             customerId = CustomerId(rs.getObject("customer_id", UUID::class.java)),
             addressId = rs.getObject("address_id", UUID::class.java),
             areaId = AreaId(rs.getObject("area_id", UUID::class.java)),
-            stockistId = rs.getObject("stockist_id", UUID::class.java)?.let(::StockistId),
-            reservationId = rs.getObject("reservation_id", UUID::class.java)?.let(::ReservationId),
             deliveryOption = DeliveryOption.valueOf(rs.getString("delivery_option")),
             slotDate = rs.getObject("slot_date", LocalDate::class.java),
             windowStart = rs.getObject("window_start", LocalTime::class.java),

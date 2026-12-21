@@ -12,6 +12,10 @@ import { readJson, remove, writeJson } from "./storage";
 export type Note = components["schemas"]["InboundNoteView"];
 /** A stock count as the backend sends it. */
 export type Count = components["schemas"]["StockCountView"];
+/** An order (or part of one) to pack, as the backend sends it. */
+export type PackOrder = components["schemas"]["PickListOrderView"];
+/** A trip the rider collects, as the backend sends it. */
+export type Pickup = components["schemas"]["PickupView"];
 
 /** The signed-in stockist, kept so the app opens straight to home, even offline. */
 export interface StockistSession {
@@ -52,4 +56,12 @@ export const cache = {
   doneNotes: () => readJson<string[]>("done_notes", []),
   markNoteDone: async (id: string) =>
     writeJson("done_notes", [...(await readJson<string[]>("done_notes", [])), id]),
+  packList: () => readJson<PackOrder[]>("cached_pack_list", []),
+  savePackList: (orders: PackOrder[]) => writeJson("cached_pack_list", orders),
+  pickups: () => readJson<Pickup[]>("cached_pickups", []),
+  savePickups: (pickups: Pickup[]) => writeJson("cached_pickups", pickups),
+  /** Packs and handovers done on the phone but maybe not uploaded yet, by assignment or trip ID. */
+  doneWork: () => readJson<string[]>("done_dispatch", []),
+  markWorkDone: async (id: string) =>
+    writeJson("done_dispatch", [...(await readJson<string[]>("done_dispatch", [])), id]),
 };

@@ -56,7 +56,7 @@ class CheckoutIT : AppIntegrationTest() {
 
         // STF-05: the tracking link needs no sign-in and shows the frozen totals (ORD-05).
         val page = track(token)
-        assertThat(page["status"].asString()).isEqualTo("PAID")
+        assertThat(page["status"].asString()).isEqualTo("ASSIGNED") // dispatch confirms the stockist as soon as the payment lands
         assertThat(page["headline"].asString()).isEqualTo("Order confirmed")
         assertThat(page["totalPaise"].asLong()).isEqualTo(placed["totalPaise"].asLong())
         assertThat(page["paymentMethod"].asString()).isEqualTo("UPI")
@@ -99,7 +99,7 @@ class CheckoutIT : AppIntegrationTest() {
         postJson("/api/v1/payments/${placed["payment"]["id"].asString()}/demo-capture", """{"method":"CARD"}""", null)
         relayEvents()
 
-        assertThat(track(token)["status"].asString()).isEqualTo("PAID")
+        assertThat(track(token)["status"].asString()).isEqualTo("ASSIGNED")
         val result =
             mockMvc
                 .multipart("/api/v1/tracking/$token/issues") {

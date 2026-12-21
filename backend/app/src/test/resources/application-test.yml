@@ -20,3 +20,8 @@ microstock:
     near-expiry-cron: "-"
   outbox:
     relay-interval: 1h
+  dispatch:
+    job-interval: 1h # tests run the dispatch job themselves
+  delivery:
+    fake:
+      webhook-secret: test-fake-carrier-secret

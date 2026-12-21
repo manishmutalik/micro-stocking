@@ -26,6 +26,9 @@ import com.microstock.shared.api.errors.DomainException
 import com.microstock.shared.api.errors.NotFoundException
 import com.microstock.shared.api.errors.ValidationException
 import com.microstock.shared.api.events.EventOutbox
+import com.microstock.shared.api.exceptions.ExceptionKind
+import com.microstock.shared.api.exceptions.ExceptionsInbox
+import com.microstock.shared.api.exceptions.NewException
 import com.microstock.shared.api.geo.AreaLocator
 import com.microstock.shared.api.ids.BrandId
 import com.microstock.shared.api.ids.SkuId
@@ -48,6 +51,7 @@ class InboundService(
     private val context: InventoryContext,
     private val lowStock: LowStockMonitor,
     private val outbox: EventOutbox,
+    private val inbox: ExceptionsInbox,
 ) {
     /**
      * Plans stock for one stockist and creates a labelled carton for every [PlanLine.unitsPerCarton] units.
@@ -192,8 +196,33 @@ class InboundService(
         notes.markReceived(id, if (hasIssues) NoteStatus.RECEIVED_WITH_ISSUES else NoteStatus.RECEIVED, photoKey, caller.auditLabel())
         val units = recorded.filter { it.status == CartonStatus.RECEIVED }.sumOf { goodUnits(it) }
         outbox.append(INVENTORY_MODULE, StockReceived(id, note.brandId, note.stockistId, units, hasIssues, note.cityId))
+        if (hasIssues) raiseMismatch(note, recorded.count { it.issue != null })
         recorded.map { it.skuId }.distinct().forEach { lowStock.evaluate(it, note.stockistId) }
         return view(requireNotNull(notes.find(id)))
+    }
+
+    // Ops exceptions inbox: a delivery with refused, missing, short or damaged cartons needs a look.
+    private fun raiseMismatch(
+        note: NoteRow,
+        cartonsWithIssues: Int,
+    ) {
+        val stockist = context.stockist(note.stockistId)?.displayName ?: "the stockist"
+        inbox.raise(
+            NewException(
+                cityId = note.cityId,
+                kind = ExceptionKind.STOCK_MISMATCH,
+                module = INVENTORY_MODULE,
+                referenceType = "InboundNote",
+                referenceId = note.id.toString(),
+                orderId = null,
+                title = "Delivery to $stockist arrived with issues",
+                detail = "$cartonsWithIssues carton(s) from ${context.brandName(note.brandId)} were refused, missing, short or damaged.",
+                dueAt = null,
+                suggestedAction = "REVIEW",
+                suggestedLabel = "Mark reviewed",
+                data = mapOf("inboundNoteId" to note.id.toString(), "stockistId" to note.stockistId.toString()),
+            ),
+        )
     }
 
     // INV-01 / INV-02: one carton's outcome, and its INBOUND movement when stock is accepted.

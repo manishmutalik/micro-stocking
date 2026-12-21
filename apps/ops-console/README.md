@@ -2,8 +2,8 @@
 
 The internal web app where the operations team runs approvals, dispatch, exceptions, money and settings.
 
-**Status:** sign-in and the `approvals` feature are built (step 2). The map, dispatch, exceptions,
-money and settings features arrive in steps 5 and 9.
+**Status:** sign-in and `approvals` (step 2), `exceptions` (O1) and `dispatch` (O3) (step 5) are
+built. The map, money and settings features arrive in step 9.
 
 **Stack:** Next.js (App Router), TypeScript (strict), Tailwind CSS v4 with the shared tokens,
 generated `@microstock/api-client`.
@@ -12,14 +12,16 @@ generated `@microstock/api-client`.
 
 One folder per feature under `features/`, with its components, hooks and API calls together.
 
-| Folder                    | What                                                    |
-| ------------------------- | ------------------------------------------------------- |
-| `app/`                    | Routes (App Router)                                     |
-| `features/system-status/` | Backend status card on the home page                    |
-| `features/auth/`          | Staff sign-in (Google Workspace; dev sign-in locally)   |
-| `features/approvals/`     | Approvals queue and document review (design O4)         |
-| `features/shell/`         | Sidebar                                                 |
-| `lib/session.ts`          | Staff token in an httpOnly cookie; typed backend client |
+| Folder                    | What                                                     |
+| ------------------------- | -------------------------------------------------------- |
+| `app/`                    | Routes (App Router)                                      |
+| `features/system-status/` | Backend status card on the home page                     |
+| `features/auth/`          | Staff sign-in (Google Workspace; dev sign-in locally)    |
+| `features/approvals/`     | Approvals queue and document review (design O4)          |
+| `features/exceptions/`    | Exceptions inbox by urgency with suggested fixes (O1)    |
+| `features/dispatch/`      | Dispatch board: slots, trip columns, carrier shares (O3) |
+| `features/shell/`         | Sidebar                                                  |
+| `lib/session.ts`          | Staff token in an httpOnly cookie; typed backend client  |
 
 ## Run
 

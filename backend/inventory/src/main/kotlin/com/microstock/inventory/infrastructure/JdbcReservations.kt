@@ -84,11 +84,27 @@ class JdbcReservations(
             .optional()
             .orElse(null)
 
-    /** The reservation for an order, or null. */
-    fun forOrder(orderId: OrderId): ReservationRow? =
+    /** Every reservation of an order (open and closed), oldest first. */
+    fun forOrder(orderId: OrderId): List<ReservationRow> =
         jdbc
-            .sql("SELECT * FROM reservations WHERE order_id = :id")
+            .sql("SELECT * FROM reservations WHERE order_id = :id ORDER BY created_at, id")
             .param("id", orderId.value)
+            .query { rs, _ -> row(rs) }
+            .list()
+
+    /** The open (active, confirmed or picked) reservation of an order at one stockist, or null. */
+    fun openForOrderAt(
+        orderId: OrderId,
+        stockistId: StockistId,
+    ): ReservationRow? =
+        jdbc
+            .sql(
+                """
+                SELECT * FROM reservations
+                WHERE order_id = :order AND stockist_id = :stockist AND status IN ('ACTIVE', 'CONFIRMED', 'PICKED')
+                """.trimIndent(),
+            ).param("order", orderId.value)
+            .param("stockist", stockistId.value)
             .query { rs, _ -> row(rs) }
             .optional()
             .orElse(null)

@@ -224,6 +224,8 @@ class CartService(
         return Pricing.sameDaySlot(
             ZonedDateTime.now(clock.withZone(zone)),
             settings.timeWindow(SettingKey.DELIVERY_SAME_DAY_WINDOW, cityId),
+            // ORD-04 / DSP-04: orders close `dispatch.planLeadMinutes` before the window starts.
+            java.time.Duration.ofMinutes((settings.numberOrNull(SettingKey.DISPATCH_PLAN_LEAD_MINUTES, cityId) ?: 0).toLong()),
         )
     }
 

@@ -27,7 +27,7 @@ class IdentityFacade(
     override fun phoneOf(userId: UserId): String? = users.find(userId)?.phone?.value
 
     override fun stockist(id: StockistId): StockistSummary? =
-        stockists.find(id)?.let { StockistSummary(it.id, it.cityId, it.areaId, it.displayName, it.status) }
+        stockists.find(id)?.let { StockistSummary(it.id, it.cityId, it.areaId, it.displayName, it.status, it.location) }
 
     // IDN-02: both the status and the five checks are verified, so even a status set by hand in the
     // database can't make a stockist with an unapproved check assignable.
@@ -43,7 +43,7 @@ class IdentityFacade(
         stockists
             .listByStatus(listOf(StockistStatus.APPROVED))
             .filter { it.cityId == cityId && isStockistAssignable(it.id) }
-            .map { StockistSummary(it.id, it.cityId, it.areaId, it.displayName, it.status) }
+            .map { StockistSummary(it.id, it.cityId, it.areaId, it.displayName, it.status, it.location) }
             .sortedBy { it.displayName }
 
     override fun addBrandAdmin(

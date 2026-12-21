@@ -4,8 +4,13 @@
 placed to delivered.
 
 **Status:** build step 4 done for the Storefront plan: carts, quotes, checkout, customers, orders,
-tracking and issue reports. Fulfil-plan orders from Shopify arrive in step 7; dispatch (stockist
-choice, routes, riders) in step 5.
+tracking and issue reports. Step 5: dispatch chooses the stockist (orders no longer store one,
+ADR 0016), and dispatch and delivery events move the order through `ASSIGNED`, `PACKED`, `PICKED_UP`,
+`DELIVERED` or `FAILED_DELIVERY` (`OrderDispatchHandler`). Ops can cancel and refund an order or refund
+its delivery fee (`POST /api/v1/orders/{id}/cancel`, `/refund-delivery-fee`, reason required, OPS-01).
+Issues that need a person go to the exceptions inbox. Same-day orders close
+`dispatch.planLeadMinutes` before the window starts (DSP-04). Fulfil-plan orders from Shopify arrive
+in step 7.
 
 ## Data
 

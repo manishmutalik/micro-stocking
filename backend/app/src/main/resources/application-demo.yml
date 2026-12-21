@@ -17,3 +17,8 @@ microstock:
   catalogue:
     # Free instances have no persistent disk: images reset on every deploy until S3 arrives.
     storage-dir: ${MICROSTOCK_CATALOGUE_STORAGE_DIR:/tmp/microstock-objects}
+  delivery:
+    fake:
+      # The test carrier (seeded for Pune) signs webhooks with a key made at start-up; the ops
+      # console's "simulate" buttons use it in-process.
+      webhook-secret: ${MICROSTOCK_FAKE_CARRIER_SECRET:${random.uuid}}

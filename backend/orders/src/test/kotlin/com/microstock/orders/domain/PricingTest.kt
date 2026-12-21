@@ -4,6 +4,7 @@ import com.microstock.shared.api.money.Money
 import com.microstock.shared.api.time.TimeWindow
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import java.time.Duration
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -57,6 +58,18 @@ class PricingTest {
         val slot = Pricing.sameDaySlot(evening, window)
         assertThat(slot.label).isEqualTo("Tomorrow, 6–9 pm")
         assertThat(slot.date).isEqualTo(morning.toLocalDate().plusDays(1))
+    }
+
+    @Test
+    fun `DSP-04 same-day orders close one plan lead before the window starts`() {
+        val window = TimeWindow(LocalTime.of(18, 0), LocalTime.of(21, 0))
+        val lead = Duration.ofMinutes(60)
+        val beforeCutOff = ZonedDateTime.of(2026, 12, 19, 16, 59, 0, 0, pune)
+        assertThat(Pricing.sameDaySlot(beforeCutOff, window, lead).dayLabel).isEqualTo("Today")
+        assertThat(Pricing.sameDaySlot(beforeCutOff.withHour(17).withMinute(0), window, lead).dayLabel).isEqualTo("Tomorrow")
+        // A lead longer than the time since midnight leaves no same-day ordering at all.
+        val early = TimeWindow(LocalTime.of(0, 30), LocalTime.of(3, 0))
+        assertThat(Pricing.sameDaySlot(beforeCutOff.withHour(0).withMinute(0), early, lead).dayLabel).isEqualTo("Tomorrow")
     }
 
     @Test
