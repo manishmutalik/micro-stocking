@@ -13,6 +13,7 @@ dependencies {
     implementation(project(":payments"))
     implementation(project(":dispatch"))
     implementation(project(":delivery"))
+    implementation(project(":notifications"))
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-data-redis")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0")

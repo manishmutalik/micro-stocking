@@ -5,6 +5,7 @@ package com.microstock.dispatch.application
 
 import com.microstock.dispatch.api.DispatchApi
 import com.microstock.dispatch.api.DispatchProgress
+import com.microstock.dispatch.api.OrderPartView
 import com.microstock.dispatch.api.OrderPlan
 import com.microstock.dispatch.api.OrderPlanRequest
 import com.microstock.dispatch.api.TripDetails
@@ -40,6 +41,18 @@ class DispatchFacade(
         windowStart: LocalTime,
         windowEnd: LocalTime,
     ) = assignmentService.rescheduled(orderId, slotDate, windowStart, windowEnd)
+
+    @Transactional(readOnly = true)
+    override fun partsForOrder(orderId: OrderId): List<OrderPartView> =
+        assignments.liveForOrder(orderId).map { row ->
+            OrderPartView(
+                stockistId = row.stockistId,
+                status = row.status.name,
+                units = assignments.lines(row.id).sumOf { it.quantity },
+                packDeadline = row.packDeadline,
+                slotStartsAt = assignments.findSlot(row.slotId)?.startsAt ?: row.packDeadline,
+            )
+        }
 
     @Transactional(readOnly = true)
     override fun progress(orderId: OrderId): DispatchProgress? {

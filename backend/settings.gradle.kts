@@ -25,5 +25,6 @@ include(
     "payments", // Module 7 (step 4: payment collection and refunds; step 8: billing and payouts)
     "dispatch", // Module 5 (step 5: availability, assignments, pick lists, slots, trips, areas)
     "delivery", // Module 6 (step 5: carrier adapters, fake carrier, manual booking, webhooks)
+    "notifications", // Module 8 (step 6: templates, queue, WhatsApp/SMS/email channels, preferences)
     "app", // Entry point: wires every module
 )

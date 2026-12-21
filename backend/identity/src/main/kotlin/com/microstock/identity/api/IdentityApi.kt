@@ -35,6 +35,18 @@ interface IdentityApi {
     fun phoneOf(userId: UserId): String?
 
     /**
+     * How to reach a stockist: their phone and chosen language (NTF-03), or null if there is no such
+     * stockist. Only the notifications module may use it.
+     */
+    fun stockistContact(id: StockistId): StockistContact?
+
+    /** The active members of a brand's team, for brand messages (IDN-03: only that brand's members). */
+    fun brandTeamContacts(brandId: BrandId): List<BrandTeamContact>
+
+    /** Active ops and admin staff who work in [cityId] (or in every city), for ops alerts by email. */
+    fun opsStaffContacts(cityId: CityId?): List<StaffContact>
+
+    /**
      * Makes [userId] the first admin of a newly created brand, so they can manage it in the brand
      * portal. Called by catalogue inside its brand sign-up transaction; publishes `BrandUserAdded`.
      *
@@ -48,6 +60,58 @@ interface IdentityApi {
         email: String?,
     )
 }
+
+/**
+ * Sends one-time sign-in codes (IDN-01). The notifications module implements it with an SMS; without
+ * an implementation identity only logs that a code was asked for.
+ */
+fun interface OtpMessenger {
+    /**
+     * Sends [code] to [phone] (E.164). Must return quickly; the code itself must never be stored.
+     *
+     * @param purpose why the code was asked for, e.g. `SIGN_IN`
+     */
+    fun sendOtp(
+        phone: String,
+        code: String,
+        purpose: String,
+    )
+}
+
+/**
+ * How to reach a stockist.
+ *
+ * @property language `en`, `hi` or `mr`: the stockist's chosen language (NTF-03)
+ */
+data class StockistContact(
+    val stockistId: StockistId,
+    val cityId: CityId,
+    val displayName: String,
+    val phone: String,
+    val language: String,
+)
+
+/**
+ * A member of a brand's team.
+ *
+ * @property userId the member's sign-in account (set once they have signed in)
+ * @property brandRole `ADMIN` or `MEMBER`
+ */
+data class BrandTeamContact(
+    val brandUserId: java.util.UUID,
+    val userId: UserId?,
+    val displayName: String,
+    val phone: String,
+    val email: String?,
+    val brandRole: String,
+)
+
+/** A member of the ops team. */
+data class StaffContact(
+    val userId: UserId,
+    val displayName: String,
+    val email: String,
+)
 
 /** Stockist status. `APPLIED` until all five checks pass and ops approve (IDN-02). */
 enum class StockistStatus { APPLIED, APPROVED, SUSPENDED, REJECTED }

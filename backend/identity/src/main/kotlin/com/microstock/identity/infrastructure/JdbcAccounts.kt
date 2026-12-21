@@ -191,17 +191,32 @@ class JdbcStaffUsers(
         jdbc
             .sql("SELECT * FROM staff_users WHERE lower(email) = lower(:email)")
             .param("email", email)
-            .query { rs, _ ->
-                StaffRow(
-                    id = UserId(rs.getObject("id", UUID::class.java)),
-                    cityId = rs.getObject("city_id", UUID::class.java)?.let(::CityId),
-                    email = rs.getString("email"),
-                    displayName = rs.getString("display_name"),
-                    roles = (rs.getArray("roles").array as Array<*>).map { it.toString() },
-                    active = rs.getBoolean("active"),
-                )
-            }.optional()
+            .query { rs, _ -> staffRow(rs) }
+            .optional()
             .orElse(null)
+
+    /** Active staff with the ops or admin role for [cityId], or for every city when null, by name. */
+    fun activeOps(cityId: CityId?): List<StaffRow> =
+        jdbc
+            .sql(
+                """
+                SELECT * FROM staff_users
+                WHERE active AND roles && ARRAY['ops', 'admin']::text[] AND (city_id IS NULL OR CAST(:cityId AS uuid) IS NULL OR city_id = :cityId)
+                ORDER BY display_name
+                """.trimIndent(),
+            ).param("cityId", cityId?.value)
+            .query { rs, _ -> staffRow(rs) }
+            .list()
+
+    private fun staffRow(rs: java.sql.ResultSet) =
+        StaffRow(
+            id = UserId(rs.getObject("id", UUID::class.java)),
+            cityId = rs.getObject("city_id", UUID::class.java)?.let(::CityId),
+            email = rs.getString("email"),
+            displayName = rs.getString("display_name"),
+            roles = (rs.getArray("roles").array as Array<*>).map { it.toString() },
+            active = rs.getBoolean("active"),
+        )
 
     /** Remembers which provider account signed in, and when. */
     fun recordSignIn(

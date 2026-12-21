@@ -13,6 +13,7 @@ const sections = [
   { href: "/exceptions", label: "Exceptions" },
   { href: "/dispatch", label: "Dispatch" },
   { href: "/approvals", label: "Approvals" },
+  { href: "/messages", label: "Messages" },
 ] as const;
 
 /** Section links (only those built so far; map, stock, finance and settings come later). */

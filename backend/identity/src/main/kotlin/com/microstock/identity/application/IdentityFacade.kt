@@ -3,10 +3,15 @@
 
 package com.microstock.identity.application
 
+import com.microstock.identity.api.BrandTeamContact
 import com.microstock.identity.api.IdentityApi
+import com.microstock.identity.api.StaffContact
+import com.microstock.identity.api.StockistContact
 import com.microstock.identity.api.StockistStatus
 import com.microstock.identity.api.StockistSummary
 import com.microstock.identity.domain.StockistVerification
+import com.microstock.identity.infrastructure.JdbcBrandUsers
+import com.microstock.identity.infrastructure.JdbcStaffUsers
 import com.microstock.identity.infrastructure.JdbcStockists
 import com.microstock.identity.infrastructure.JdbcUsers
 import com.microstock.shared.api.ids.BrandId
@@ -22,6 +27,8 @@ class IdentityFacade(
     private val stockists: JdbcStockists,
     private val brandTeam: BrandTeamService,
     private val users: JdbcUsers,
+    private val brandUsers: JdbcBrandUsers,
+    private val staff: JdbcStaffUsers,
 ) : IdentityApi {
     @Transactional(readOnly = true)
     override fun phoneOf(userId: UserId): String? = users.find(userId)?.phone?.value
@@ -45,6 +52,22 @@ class IdentityFacade(
             .filter { it.cityId == cityId && isStockistAssignable(it.id) }
             .map { StockistSummary(it.id, it.cityId, it.areaId, it.displayName, it.status, it.location) }
             .sortedBy { it.displayName }
+
+    @Transactional(readOnly = true)
+    override fun stockistContact(id: StockistId): StockistContact? =
+        stockists.find(id)?.let { StockistContact(it.id, it.cityId, it.displayName, it.phone.value, it.preferredLanguage) }
+
+    // IDN-03: listForBrand only ever reads the one brand's rows.
+    @Transactional(readOnly = true)
+    override fun brandTeamContacts(brandId: BrandId): List<BrandTeamContact> =
+        brandUsers
+            .listForBrand(brandId)
+            .filter { it.status == "ACTIVE" }
+            .map { BrandTeamContact(it.id, it.userId, it.displayName, it.phone.value, it.email, it.brandRole) }
+
+    @Transactional(readOnly = true)
+    override fun opsStaffContacts(cityId: CityId?): List<StaffContact> =
+        staff.activeOps(cityId).map { StaffContact(it.id, it.displayName, it.email) }
 
     override fun addBrandAdmin(
         brandId: BrandId,

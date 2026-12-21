@@ -14,6 +14,7 @@ import com.microstock.inventory.api.ReservationRequest
 import com.microstock.orders.api.ORDERS_MODULE
 import com.microstock.orders.api.OrderPlaced
 import com.microstock.orders.domain.DeliveryOption
+import com.microstock.orders.domain.OrderCode
 import com.microstock.orders.domain.OrderStatus
 import com.microstock.orders.domain.Price
 import com.microstock.orders.infrastructure.AddressRow
@@ -310,16 +311,9 @@ class CheckoutService(
 
     private companion object {
         const val DROP_KEY_LENGTH = 24
-        const val ORDER_CODE_LENGTH = 6
 
         /** Short code printed on the pack and read out to riders, e.g. `#4F2A9C`. */
-        fun orderCode(id: OrderId) =
-            "#" +
-                id.value
-                    .toString()
-                    .replace("-", "")
-                    .takeLast(ORDER_CODE_LENGTH)
-                    .uppercase()
+        fun orderCode(id: OrderId) = OrderCode.of(id)
 
         /** DSP-05: a hash of the normalised address and its map point (about 11 m), so equal addresses match. */
         fun dropKey(address: AddressRow): String {

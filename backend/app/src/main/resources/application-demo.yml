@@ -1,5 +1,5 @@
 # Hosted demo (Render, see render.yaml). Same switches as `local` so people can click through with
-# seed data before SMS (step 6) and ops SSO exist, but secrets and origins come from the host.
+# seed data before real SMS providers and ops SSO exist, but secrets and origins come from the host.
 # Anyone with the ops console link can use dev sign-in: never point this profile at real data.
 microstock:
   seed:
@@ -22,3 +22,9 @@ microstock:
       # The test carrier (seeded for Pune) signs webhooks with a key made at start-up; the ops
       # console's "simulate" buttons use it in-process.
       webhook-secret: ${MICROSTOCK_FAKE_CARRIER_SECRET:${random.uuid}}
+  notifications:
+    # Links in messages point at the hosted demo apps (messages go to the fake providers only).
+    links:
+      storefront: ${MICROSTOCK_STOREFRONT_URL:https://micro-stockist-storefront-npqr.onrender.com}
+      brand-portal: ${MICROSTOCK_BRAND_PORTAL_URL:https://micro-stockist-brands-npqr.onrender.com}
+      ops-console: ${MICROSTOCK_OPS_CONSOLE_URL:https://micro-stockist-ops-npqr.onrender.com}

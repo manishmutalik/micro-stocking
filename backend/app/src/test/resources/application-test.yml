@@ -25,3 +25,5 @@ microstock:
   delivery:
     fake:
       webhook-secret: test-fake-carrier-secret
+  notifications:
+    sender-interval: 1h # tests send queued messages themselves

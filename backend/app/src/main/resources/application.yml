@@ -86,3 +86,12 @@ microstock:
     fake:
       # The test carrier signs its webhooks with this key. Empty = the test carrier rejects every webhook.
       webhook-secret: ${MICROSTOCK_FAKE_CARRIER_SECRET:}
+  notifications:
+    # Queued messages are sent (and failed ones retried, NTF-04) this often.
+    sender-interval: 5s
+    network-name: Micro Stockist
+    # Where the apps live, for links in messages (customers' tracking links, brand portal, ops console).
+    links:
+      storefront: ${MICROSTOCK_STOREFRONT_URL:http://localhost:3000}
+      brand-portal: ${MICROSTOCK_BRAND_PORTAL_URL:http://localhost:3001}
+      ops-console: ${MICROSTOCK_OPS_CONSOLE_URL:http://localhost:3002}

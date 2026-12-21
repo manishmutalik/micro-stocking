@@ -8,10 +8,14 @@ Kotlin + Spring Boot modular monolith (decision [0001](../docs/decisions/0001-mo
 | [`app`](app/README.md) | Entry point: wiring, security, seed runner, status endpoint | Built (step 1) |
 | [`identity`](identity/README.md) | 1: identity and access | Built (step 2) |
 | [`catalogue`](catalogue/README.md) | 2: brands and products | Built (step 2) |
-| [`dispatch`](dispatch/README.md) | 5: routing and dispatch | Cities, areas and geo lookups (step 2); rest in step 5 |
+| [`inventory`](inventory/README.md) | 3: stock ledger | Built (step 3) |
+| [`orders`](orders/README.md) | 4: orders and checkout | Built (step 4) |
+| [`payments`](payments/README.md) | 7: payments | Collection and refunds (step 4); billing and payouts in step 8 |
+| [`dispatch`](dispatch/README.md) | 5: routing and dispatch | Built (step 5) |
+| [`delivery`](delivery/README.md) | 6: delivery (carrier adapters) | Built (step 5) |
+| [`notifications`](notifications/README.md) | 8: notifications | Built (step 6) |
 
-Other modules (inventory, orders, delivery, payments, notifications, integration-shopify, reporting)
-are added as Gradle projects in their build step.
+Other modules (integration-shopify, reporting) are added as Gradle projects in their build step.
 
 ## Commands
 
