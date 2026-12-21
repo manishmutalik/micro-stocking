@@ -6,6 +6,7 @@
 
 package com.microstock.inventory.application
 
+import com.microstock.inventory.api.ReservationStatus
 import com.microstock.inventory.infrastructure.JdbcReservations
 import com.microstock.shared.api.audit.AuditCategory
 import com.microstock.shared.api.audit.AuditEntry
@@ -29,10 +30,12 @@ class OrderEventsHandler(
 
     override fun handle(event: PublishedEvent) {
         val orderId = objectMapper.readTree(event.payloadJson)["orderId"]?.asString()?.let(OrderId::parse) ?: return
-        val reservation = reservations.forOrder(orderId) ?: return
-        when (event.eventType) {
-            "OrderPaid" -> service.confirm(reservation.id)
-            "OrderCancelled" -> service.release(reservation.id, "Order cancelled")
+        // An order can hold stock at several stockists (DSP-02 split), so every open hold is handled.
+        reservations.forOrder(orderId).forEach { reservation ->
+            when {
+                event.eventType == "OrderPaid" && reservation.status == ReservationStatus.ACTIVE -> service.confirm(reservation.id)
+                event.eventType == "OrderCancelled" -> service.release(reservation.id, "Order cancelled")
+            }
         }
     }
 }

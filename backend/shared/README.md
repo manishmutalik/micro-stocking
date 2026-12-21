@@ -13,6 +13,8 @@ Business modules may use **only** `com.microstock.shared.api` (checked by `Modul
 | `errors` | `ErrorCode`, `DomainException`, `NotFoundException`, `ValidationException`, `ApiError` | BRP-04 |
 | `events` | `DomainEvent`, `EventOutbox`, `EventHandler`, `PublishedEvent` | |
 | `idempotency` | `IdempotencyService` | DLV-03, PAY-06, SHP-01 |
+| `exceptions` | `ExceptionsInbox`: problems that need a person, raised in the same transaction; `GET /api/v1/exceptions`, `POST /exceptions/{id}/resolve` (ops, reason required, audited as `OPERATIONS`) | OPS-01, OPS-03 |
+| `geo` | `GeoPoint`, `AreaLocator`, `CityDirectory`, `GeoDistance` (haversine metres) | DSP-01 |
 | `audit` | `AuditLog`, `AuditEntry`, `AuditCategory` | OPS-01, IDN-04 |
 | `settings` | `SettingsService`, `SettingKey` (every Business setting), `SettingType` | OPS-01, OPS-02, ORD-05 |
 | `auth` | `Role` (five roles), `AuthenticatedUser`, `CurrentUser`, `TokenIssuer` | IDN-03, OPS-02 |

@@ -57,12 +57,19 @@ enum class SettingKey(
     OTP_MAX_REQUESTS_PER_HOUR("otp.maxRequestsPerHour", SettingType.COUNT, "Identity (IDN-01)"),
     INVENTORY_LOW_STOCK_UNITS("inventory.lowStockUnits", SettingType.COUNT, "Inventory (LowStock alert, brand portal stock)"),
     SHOPIFY_STOCK_BUFFER("shopify.stockBuffer", SettingType.COUNT, "Shopify integration (SHP-04)"),
-    DISPATCH_PLAN_LEAD_MINUTES(
-        "dispatch.planLeadMinutes",
-        SettingType.MINUTES,
-        "Dispatch (DSP-04)",
-        openDecision = "DSP-04 names this setting but the handover gives no starting value",
-    ),
+
+    // DSP-04: trips are planned this long before each slot; it is also the pack deadline and the
+    // same-day order cut-off. Manish set 60 minutes on 2026-12-21 (to shorten once packing times are known).
+    DISPATCH_PLAN_LEAD_MINUTES("dispatch.planLeadMinutes", SettingType.MINUTES, "Dispatch (DSP-04), Orders (ORD-04 cut-off)"),
+
+    // DSP-01 scoring weights: how much distance, fair rotation and reliability count when choosing a
+    // stockist. The handover names the three factors but not their weights; values seeded in step 5.
+    DISPATCH_WEIGHT_DISTANCE_PCT("dispatch.weightDistancePct", SettingType.PERCENT_BPS, "Dispatch (DSP-01)"),
+    DISPATCH_WEIGHT_FAIR_SHARE_PCT("dispatch.weightFairSharePct", SettingType.PERCENT_BPS, "Dispatch (DSP-01)"),
+    DISPATCH_WEIGHT_RELIABILITY_PCT("dispatch.weightReliabilityPct", SettingType.PERCENT_BPS, "Dispatch (DSP-01)"),
+
+    // Capacity of a stockist who has not set their own "most orders per pickup" yet (design K5 default).
+    DISPATCH_DEFAULT_MAX_ORDERS_PER_SLOT("dispatch.defaultMaxOrdersPerSlot", SettingType.COUNT, "Dispatch (DSP-01)"),
     SUPPORT_AUTO_RESHIP_LIMIT(
         "support.autoReshipLimit",
         SettingType.MONEY_PAISE,

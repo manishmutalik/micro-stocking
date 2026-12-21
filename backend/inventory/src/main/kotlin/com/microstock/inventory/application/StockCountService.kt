@@ -25,6 +25,9 @@ import com.microstock.shared.api.errors.DomainException
 import com.microstock.shared.api.errors.NotFoundException
 import com.microstock.shared.api.errors.ValidationException
 import com.microstock.shared.api.events.EventOutbox
+import com.microstock.shared.api.exceptions.ExceptionKind
+import com.microstock.shared.api.exceptions.ExceptionsInbox
+import com.microstock.shared.api.exceptions.NewException
 import com.microstock.shared.api.ids.StockBatchId
 import com.microstock.shared.api.ids.StockistId
 import com.microstock.shared.api.ids.UuidV7
@@ -84,6 +87,7 @@ class StockCountService(
     private val lowStock: LowStockMonitor,
     private val outbox: EventOutbox,
     private val audit: AuditLog,
+    private val inbox: ExceptionsInbox,
 ) {
     /**
      * Starts a count of every batch the stockist holds, or returns the count already open. The stockist
@@ -198,8 +202,34 @@ class StockCountService(
                 ),
             )
         }
+        if (compared.any { (_, c) -> c.difference != 0 }) raiseMismatch(count, compared.map { it.second })
         compared.map { it.first.skuId }.distinct().forEach { lowStock.evaluate(it, count.stockistId) }
         return view(caller, requireNotNull(counts.find(id)))
+    }
+
+    // INV-08: the ledger is already corrected; ops review the difference in the exceptions inbox.
+    private fun raiseMismatch(
+        count: CountRow,
+        lines: List<CountedLine>,
+    ) {
+        val stockist = context.stockist(count.stockistId)?.displayName ?: "the stockist"
+        val units = lines.sumOf { kotlin.math.abs(it.difference) }
+        inbox.raise(
+            NewException(
+                cityId = count.cityId,
+                kind = ExceptionKind.STOCK_MISMATCH,
+                module = INVENTORY_MODULE,
+                referenceType = "StockCount",
+                referenceId = count.id.toString(),
+                orderId = null,
+                title = "Count difference at $stockist",
+                detail = "$units unit(s) differ from the ledger; the ledger was adjusted (INV-08).",
+                dueAt = null,
+                suggestedAction = "REVIEW",
+                suggestedLabel = "Mark reviewed",
+                data = mapOf("stockCountId" to count.id.toString(), "stockistId" to count.stockistId.toString()),
+            ),
+        )
     }
 
     // INV-08: the difference goes into the ledger; reporting counts it against the stockist's accuracy.

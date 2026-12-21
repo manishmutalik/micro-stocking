@@ -6,6 +6,7 @@ package com.microstock.orders.domain
 import com.microstock.shared.api.money.Money
 import com.microstock.shared.api.money.sum
 import com.microstock.shared.api.time.TimeWindow
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
@@ -113,17 +114,20 @@ object Pricing {
     }
 
     /**
-     * The same-day slot (`delivery.sameDayWindow`) an order placed at [now] gets: today's window if it
-     * hasn't started yet, otherwise tomorrow's.
-     * TODO(decision: dispatch.planLeadMinutes): the cut-off should be the window start minus the
-     * planning lead time (DSP-04) once that value is agreed; until then it is the window start.
+     * The same-day slot (`delivery.sameDayWindow`) an order placed at [now] gets: today's window if the
+     * order comes before the cut-off, otherwise tomorrow's. ORD-04 / DSP-04: the cut-off is the window
+     * start minus [planLead] (`dispatch.planLeadMinutes`), when trips are planned and packing must be done.
      */
     fun sameDaySlot(
         now: ZonedDateTime,
         window: TimeWindow,
+        planLead: Duration = Duration.ZERO,
     ): Slot {
         val today = now.toLocalDate()
-        val date = if (now.toLocalTime().isBefore(window.start)) today else today.plusDays(1)
+        val cutOff = window.start.minus(planLead)
+        // A lead time reaching back past midnight leaves no same-day ordering time: next day it is.
+        val wrapsPastMidnight = cutOff.isAfter(window.start)
+        val date = if (!wrapsPastMidnight && now.toLocalTime().isBefore(cutOff)) today else today.plusDays(1)
         return Slot(date, window, if (date == today) "Today" else "Tomorrow")
     }
 

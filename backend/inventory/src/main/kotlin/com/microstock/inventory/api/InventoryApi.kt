@@ -61,8 +61,42 @@ interface InventoryApi {
         reason: String,
     ): ReservationSummary
 
-    /** The reservation for [orderId], or null. */
-    fun reservationForOrder(orderId: OrderId): ReservationSummary?
+    /**
+     * Every reservation of [orderId], oldest first, including released and expired ones. An order has at
+     * most one open hold per stockist; several when dispatch split it across stockists (DSP-02).
+     */
+    fun reservationsForOrder(orderId: OrderId): List<ReservationSummary>
+
+    /**
+     * DSP-03 / ops override: moves a hold to another stockist. The same SKUs and quantities are reserved
+     * at [toStockistId] first-expiry-first-out (INV-03, INV-07), then the old hold is released. A
+     * confirmed (paid) hold stays confirmed. Returns the new reservation.
+     *
+     * @throws com.microstock.shared.api.errors.DomainException with [InventoryErrors.INSUFFICIENT_STOCK]
+     *   if the new stockist can't hold every line (nothing changes then), or
+     *   [InventoryErrors.RESERVATION_CLOSED] if the hold was already picked, released or expired
+     */
+    fun moveReservation(
+        id: ReservationId,
+        toStockistId: StockistId,
+        reason: String,
+    ): ReservationSummary
+
+    /**
+     * INV-08: unit accuracy of the stockist's latest submitted stock count in basis points (10 000 =
+     * 100 %), or null before their first count. Dispatch uses it in the reliability score (DSP-01).
+     */
+    fun latestCountAccuracyBps(stockistId: StockistId): Int?
+
+    /**
+     * INV-01: true when [key] is an uploaded stock photo (`POST /stock-photos`) that may be attached to
+     * a record of [stockistId]: it must sit in that stockist's folder. With a null stockist (ops), any
+     * stored photo counts. Dispatch and delivery use it for pack and handover photos.
+     */
+    fun photoAttachable(
+        stockistId: StockistId?,
+        key: String,
+    ): Boolean
 
     /**
      * STK-03: checks a scanned unit against a reservation before it goes into the pack. Refuses a

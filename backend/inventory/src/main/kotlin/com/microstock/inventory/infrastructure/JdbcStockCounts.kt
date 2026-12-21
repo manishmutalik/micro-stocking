@@ -44,6 +44,20 @@ data class CountLineRow(
 class JdbcStockCounts(
     private val jdbc: JdbcClient,
 ) {
+    /** INV-08: the unit accuracy (basis points) of the stockist's latest submitted count, or null if none. */
+    fun latestAccuracyBps(stockistId: StockistId): Int? =
+        jdbc
+            .sql(
+                """
+                SELECT accuracy_bps FROM stock_counts
+                WHERE stockist_id = :id AND status = 'SUBMITTED' AND accuracy_bps IS NOT NULL
+                ORDER BY submitted_at DESC LIMIT 1
+                """.trimIndent(),
+            ).param("id", stockistId.value)
+            .query(Int::class.java)
+            .optional()
+            .orElse(null)
+
     /** Saves a new open count with the batches to count. */
     fun insert(
         row: CountRow,

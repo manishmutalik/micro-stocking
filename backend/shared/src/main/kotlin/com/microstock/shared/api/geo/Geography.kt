@@ -68,3 +68,23 @@ interface CityDirectory {
     /** One city, or null if there is no such city. */
     fun city(id: CityId): CitySummary?
 }
+
+/** Straight-line distance on the earth's surface (haversine), good enough for ranking nearby stockists. */
+object GeoDistance {
+    private const val EARTH_RADIUS_METERS = 6_371_000.0
+
+    /** Metres between two points given in degrees. */
+    fun meters(
+        latitudeA: Double,
+        longitudeA: Double,
+        latitudeB: Double,
+        longitudeB: Double,
+    ): Double {
+        val dLat = Math.toRadians(latitudeB - latitudeA)
+        val dLng = Math.toRadians(longitudeB - longitudeA)
+        val h =
+            Math.sin(dLat / 2).let { it * it } +
+                Math.cos(Math.toRadians(latitudeA)) * Math.cos(Math.toRadians(latitudeB)) * Math.sin(dLng / 2).let { it * it }
+        return 2 * EARTH_RADIUS_METERS * Math.asin(Math.sqrt(h))
+    }
+}

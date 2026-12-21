@@ -3,6 +3,7 @@
 
 package com.microstock.identity.api
 
+import com.microstock.shared.api.geo.GeoPoint
 import com.microstock.shared.api.ids.AreaId
 import com.microstock.shared.api.ids.BrandId
 import com.microstock.shared.api.ids.CityId
@@ -51,13 +52,19 @@ interface IdentityApi {
 /** Stockist status. `APPLIED` until all five checks pass and ops approve (IDN-02). */
 enum class StockistStatus { APPLIED, APPROVED, SUSPENDED, REJECTED }
 
-/** A stockist as other modules see it: no documents, no personal details beyond the name. */
+/**
+ * A stockist as other modules see it: no documents, no personal details beyond the name.
+ *
+ * @property location the stockist's home on the map; dispatch uses it for distance (DSP-01) and as the
+ *   pickup point of trips. Never shown to brands or customers.
+ */
 data class StockistSummary(
     val id: StockistId,
     val cityId: CityId,
     val areaId: AreaId,
     val displayName: String,
     val status: StockistStatus,
+    val location: GeoPoint,
 )
 
 /**

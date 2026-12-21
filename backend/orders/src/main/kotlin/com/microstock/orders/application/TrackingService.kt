@@ -4,6 +4,7 @@
 package com.microstock.orders.application
 
 import com.microstock.catalogue.api.CatalogueApi
+import com.microstock.dispatch.api.DispatchApi
 import com.microstock.orders.api.ORDERS_MODULE
 import com.microstock.orders.api.OrderIssueReported
 import com.microstock.orders.domain.DeliveryOption
@@ -18,6 +19,9 @@ import com.microstock.shared.api.errors.ErrorCode
 import com.microstock.shared.api.errors.NotFoundException
 import com.microstock.shared.api.errors.ValidationException
 import com.microstock.shared.api.events.EventOutbox
+import com.microstock.shared.api.exceptions.ExceptionKind
+import com.microstock.shared.api.exceptions.ExceptionsInbox
+import com.microstock.shared.api.exceptions.NewException
 import com.microstock.shared.api.geo.CityDirectory
 import com.microstock.shared.api.ids.OrderId
 import com.microstock.shared.api.ids.PaymentId
@@ -105,6 +109,8 @@ class TrackingService(
     private val settings: SettingsService,
     private val cities: CityDirectory,
     private val outbox: EventOutbox,
+    private val dispatch: DispatchApi,
+    private val inbox: ExceptionsInbox,
     private val clock: Clock,
 ) {
     /** The tracking page. @throws NotFoundException for an unknown token */
@@ -130,6 +136,8 @@ class TrackingService(
         if (date !in rescheduleDates(order)) throw ValidationException("Please choose one of the dates shown.")
         orders.reschedule(order, date)
         orders.addHistory(order.id, order.cityId, order.status, "Rescheduled to $date")
+        // Dispatch moves the packing to the new day, with another stockist if needed (DSP-03).
+        dispatch.orderRescheduled(order.id, date, order.windowStart, order.windowEnd)
         return view(find(token))
     }
 
@@ -172,9 +180,42 @@ class TrackingService(
                 IssueKind.DAMAGED -> if (photo != null && underReshipLimit(order)) RESHIP else OPS_REVIEW
                 IssueKind.MISSING, IssueKind.WRONG_ITEM -> OPS_REVIEW
             }
-        orders.insertIssue(order, kind.name, note?.trim()?.ifBlank { null }, photo, photoType, resolution)
+        val issue = orders.insertIssue(order, kind.name, note?.trim()?.ifBlank { null }, photo, photoType, resolution)
+        if (resolution == OPS_REVIEW) raiseForOps(order, kind, issue.id, note)
         outbox.append(ORDERS_MODULE, OrderIssueReported(order.id, order.brandId, kind.name, resolution, order.cityId))
         return view(find(token))
+    }
+
+    // ORD-07: everything not fixed automatically goes to the ops exceptions inbox.
+    private fun raiseForOps(
+        order: OrderRow,
+        kind: IssueKind,
+        issueId: java.util.UUID,
+        note: String?,
+    ) {
+        val brand = catalogue.brand(order.brandId)?.displayName ?: ""
+        val canRefundFee = order.customerDeliveryFee.paise > 0 && orders.issues(order.id).none { it.resolution == DELIVERY_FEE_REFUNDED }
+        inbox.raise(
+            NewException(
+                cityId = order.cityId,
+                kind = ExceptionKind.CUSTOMER_ISSUE,
+                module = ORDERS_MODULE,
+                referenceType = "OrderIssue",
+                referenceId = issueId.toString(),
+                orderId = order.id,
+                title = "${kind.name.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }} · $brand",
+                detail = note?.trim()?.ifBlank { null } ?: "Reported from the tracking page",
+                dueAt = null,
+                suggestedAction = if (canRefundFee) "REFUND_DELIVERY_FEE" else "REFUND_ORDER",
+                suggestedLabel = if (canRefundFee) "Refund delivery fee" else "Refund the order",
+                data =
+                    mapOf(
+                        "issueId" to issueId.toString(),
+                        "deliveryFeePaise" to order.customerDeliveryFee.paise,
+                        "totalPaise" to order.total.paise,
+                    ),
+            ),
+        )
     }
 
     private fun lateAndRefundable(order: OrderRow): Boolean {

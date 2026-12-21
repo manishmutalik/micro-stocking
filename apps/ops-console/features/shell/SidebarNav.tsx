@@ -10,10 +10,12 @@ import { usePathname } from "next/navigation";
 
 const sections = [
   { href: "/", label: "Home" },
+  { href: "/exceptions", label: "Exceptions" },
+  { href: "/dispatch", label: "Dispatch" },
   { href: "/approvals", label: "Approvals" },
 ] as const;
 
-/** Section links (only those built so far; map, dispatch, stock, finance and settings come later). */
+/** Section links (only those built so far; map, stock, finance and settings come later). */
 export function SidebarNav() {
   const path = usePathname();
   return (

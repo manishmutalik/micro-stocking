@@ -3,11 +3,14 @@
 The only mobile app. Stockists use it to receive stock, pack orders, hand them to carrier riders
 and see their earnings.
 
-**Status:** `apply` (K7, step 2), `home`, `receive` (K2) and `count` are built (step 3). `pack` and
-`handover` arrive in step 5.
+**Status:** `apply` (K7, step 2), `home`, `receive` (K2) and `count` (step 3), and `pack` (K3),
+`handover` (K4) and `availability` (K5) (step 5) are built. Packing and handover are saved on the phone
+and upload through the same queue as receiving (job kinds `packed`, `handover`, STK-01); the rider's
+QR code is drawn with plain views from the `qrcode` package, so it works on the phone and on web.
+Words for the new screens are in `features/dispatch/strings.ts` (en, hi, mr).
 
 **Stack:** React Native with Expo, TypeScript (strict), expo-camera for QR scanning, expo-sqlite for the
-offline store. A small screen stack in `App.tsx` stands in for Expo Router until step 5 (ADR 0015).
+offline store. A small screen stack in `App.tsx` stands in for Expo Router (ADR 0015); every screen is one level below home.
 
 ## Layout
 

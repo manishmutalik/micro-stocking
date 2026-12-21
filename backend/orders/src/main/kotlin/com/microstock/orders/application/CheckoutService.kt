@@ -4,6 +4,9 @@
 package com.microstock.orders.application
 
 import com.microstock.catalogue.api.StorefrontSummary
+import com.microstock.dispatch.api.DispatchApi
+import com.microstock.dispatch.api.OrderPlanLine
+import com.microstock.dispatch.api.OrderPlanRequest
 import com.microstock.identity.api.IdentityApi
 import com.microstock.inventory.api.InventoryApi
 import com.microstock.inventory.api.ReservationLineRequest
@@ -36,7 +39,6 @@ import com.microstock.shared.api.ids.AreaId
 import com.microstock.shared.api.ids.CartId
 import com.microstock.shared.api.ids.CityId
 import com.microstock.shared.api.ids.OrderId
-import com.microstock.shared.api.ids.StockistId
 import com.microstock.shared.api.money.Money
 import com.microstock.shared.api.settings.SettingKey
 import com.microstock.shared.api.settings.SettingsService
@@ -99,6 +101,7 @@ class CheckoutService(
     private val identity: IdentityApi,
     private val inventory: InventoryApi,
     private val payments: PaymentsApi,
+    private val dispatch: DispatchApi,
     private val settings: SettingsService,
     private val areas: AreaLocator,
     private val cities: CityDirectory,
@@ -138,13 +141,22 @@ class CheckoutService(
         val order = newOrder(cart, store, customer, address, input, price)
         orders.insert(order, lines.map { OrderLineRow(it.skuId, it.name, it.packSize, Money(it.unitPricePaise), it.quantity) })
 
-        // INV-04: hold the stock at one stockist in the area before payment.
-        val stockist = stockistFor(cart.cityId, area.id, lines.associate { it.skuId to it.quantity })
-        val reservation =
-            inventory.reserve(
-                ReservationRequest(order.id, stockist, lines.map { ReservationLineRequest(it.skuId, it.quantity) }),
-            )
-        orders.setReservation(order.id, reservation.id, stockist)
+        // DSP-01 / DSP-02: dispatch chooses who packs the order (one stockist, or the fewest when split);
+        // INV-04: the stock of each part is held at its stockist before payment.
+        val plan = dispatch.planOrder(planRequest(order, store, address, area.name, lines))
+        val holds =
+            plan.parts.map { part ->
+                inventory.reserve(
+                    ReservationRequest(
+                        order.id,
+                        part.stockistId,
+                        part.lines.map { (sku, qty) ->
+                            ReservationLineRequest(sku, qty)
+                        },
+                    ),
+                )
+            }
+        val reservation = holds.minBy { it.expiresAt }
 
         val payment = payments.start(order.id, store.brandId, cart.cityId, price.total)
         carts.markCheckedOut(cart.id)
@@ -169,29 +181,37 @@ class CheckoutService(
 
     private fun view(order: OrderRow): CheckoutView {
         val payment = payments.forOrder(order.id) ?: error("Order ${order.id} has no payment")
-        val expires = order.reservationId?.let { inventory.reservationForOrder(order.id)?.expiresAt } ?: order.placedAt
+        val expires = inventory.reservationsForOrder(order.id).minOfOrNull { it.expiresAt } ?: order.placedAt
         return CheckoutView(order.id, order.trackingToken, order.total.paise, payment, expires)
     }
 
-    // Step 4 picks the stockist in the area with the most of the order in stock. TODO(step 5):
-    // routing and dispatch (module 5) choose and may change the stockist (StockistAssigned).
-    private fun stockistFor(
-        cityId: CityId,
-        areaId: AreaId,
-        wanted: Map<com.microstock.shared.api.ids.SkuId, Int>,
-    ): StockistId {
-        val candidates =
-            identity
-                .assignableStockists(cityId)
-                .filter { it.areaId == areaId }
-                .map { s -> s.id to wanted.mapValues { (sku, _) -> inventory.availabilityAtStockist(sku, s.id) } }
-                .filter { (_, stock) -> wanted.all { (sku, quantity) -> (stock[sku] ?: 0) >= quantity } }
-        return candidates.maxByOrNull { (_, stock) -> stock.values.sum() }?.first
-            ?: throw DomainException(
-                com.microstock.inventory.api.InventoryErrors.INSUFFICIENT_STOCK,
-                "Some items just sold out near you. Please lower the quantity or try again later.",
-            )
-    }
+    // What dispatch needs to place the order. The drop key identifies the address without showing it
+    // (DSP-05: same address and slot, any brand, one drop); stockists never see customer details (ORD-06).
+    private fun planRequest(
+        order: OrderRow,
+        store: StorefrontSummary,
+        address: AddressRow,
+        areaName: String,
+        lines: List<CartLineView>,
+    ) = OrderPlanRequest(
+        orderId = order.id,
+        cityId = order.cityId,
+        brandId = store.brandId,
+        brandName = store.displayName,
+        channel = "STOREFRONT",
+        orderCode = orderCode(order.id),
+        orderValuePaise = order.total.paise,
+        areaId = order.areaId,
+        location = GeoPoint(address.latitude, address.longitude),
+        dropKey = dropKey(address),
+        dropLabel = "${address.building} · $areaName",
+        expressDelivery = order.deliveryOption == DeliveryOption.EXPRESS,
+        slotDate = order.slotDate,
+        windowStart = order.windowStart,
+        windowEnd = order.windowEnd,
+        instructions = null,
+        lines = lines.map { OrderPlanLine(it.skuId, it.name, it.packSize, it.quantity) },
+    )
 
     // ORD-04: same-day orders get the window; express gets the next two hours.
     private fun slot(
@@ -270,8 +290,6 @@ class CheckoutService(
             customerId = customer.id,
             addressId = address.id,
             areaId = address.areaId,
-            stockistId = null,
-            reservationId = null,
             deliveryOption = input.deliveryOption,
             slotDate = slot.first.toLocalDate(),
             windowStart = slot.first.toLocalTime(),
@@ -291,6 +309,31 @@ class CheckoutService(
     }
 
     private companion object {
+        const val DROP_KEY_LENGTH = 24
+        const val ORDER_CODE_LENGTH = 6
+
+        /** Short code printed on the pack and read out to riders, e.g. `#4F2A9C`. */
+        fun orderCode(id: OrderId) =
+            "#" +
+                id.value
+                    .toString()
+                    .replace("-", "")
+                    .takeLast(ORDER_CODE_LENGTH)
+                    .uppercase()
+
+        /** DSP-05: a hash of the normalised address and its map point (about 11 m), so equal addresses match. */
+        fun dropKey(address: AddressRow): String {
+            val text =
+                listOf(address.flat, address.building)
+                    .joinToString("|") { it.lowercase().replace(Regex("[^a-z0-9]"), "") } +
+                    "|%.4f|%.4f".format(java.util.Locale.ROOT, address.latitude, address.longitude)
+            val digest =
+                java.security.MessageDigest
+                    .getInstance("SHA-256")
+                    .digest(text.toByteArray())
+            return digest.joinToString("") { "%02x".format(it) }.take(DROP_KEY_LENGTH)
+        }
+
         const val VERIFY_PHONE = "Please verify your phone number first."
         const val TOKEN_BYTES = 18
         const val PHONE_TAIL = 4
@@ -306,6 +349,7 @@ class CheckoutService(
                 SettingKey.PLAN_STOREFRONT_COMMISSION_PCT,
                 SettingKey.PLAN_STOREFRONT_PICK_FEE,
                 SettingKey.RESERVATION_HOLD_MINUTES,
+                SettingKey.DISPATCH_PLAN_LEAD_MINUTES,
             )
     }
 }

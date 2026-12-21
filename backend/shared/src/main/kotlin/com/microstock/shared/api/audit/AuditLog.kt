@@ -17,7 +17,7 @@ interface AuditLog {
 }
 
 /** What kind of change an audit entry is about. */
-enum class AuditCategory { STOCK, MONEY, SETTINGS, APPROVALS, ACCESS }
+enum class AuditCategory { STOCK, MONEY, SETTINGS, APPROVALS, ACCESS, OPERATIONS }
 
 /**
  * One audit entry.

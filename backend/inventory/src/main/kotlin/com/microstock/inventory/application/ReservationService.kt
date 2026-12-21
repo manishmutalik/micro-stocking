@@ -10,6 +10,7 @@ import com.microstock.inventory.api.InventoryApi
 import com.microstock.inventory.api.InventoryErrors
 import com.microstock.inventory.api.PickCheck
 import com.microstock.inventory.api.PickProblem
+import com.microstock.inventory.api.ReservationLineRequest
 import com.microstock.inventory.api.ReservationRequest
 import com.microstock.inventory.api.ReservationStatus
 import com.microstock.inventory.api.ReservationSummary
@@ -25,10 +26,13 @@ import com.microstock.inventory.domain.ShelfLife
 import com.microstock.inventory.infrastructure.BatchRow
 import com.microstock.inventory.infrastructure.JdbcLedger
 import com.microstock.inventory.infrastructure.JdbcReservations
+import com.microstock.inventory.infrastructure.JdbcStockCounts
 import com.microstock.inventory.infrastructure.NewMovement
+import com.microstock.inventory.infrastructure.PhotoStorage
 import com.microstock.inventory.infrastructure.ReservationLineRow
 import com.microstock.inventory.infrastructure.ReservationRow
 import com.microstock.shared.api.errors.DomainException
+import com.microstock.shared.api.errors.ErrorCode
 import com.microstock.shared.api.errors.NotFoundException
 import com.microstock.shared.api.errors.ValidationException
 import com.microstock.shared.api.events.EventOutbox
@@ -53,6 +57,8 @@ class ReservationService(
     private val context: InventoryContext,
     private val settings: SettingsService,
     private val outbox: EventOutbox,
+    private val photos: PhotoStorage,
+    private val counts: JdbcStockCounts,
 ) : InventoryApi {
     @Transactional(readOnly = true)
     override fun availability(
@@ -68,7 +74,8 @@ class ReservationService(
 
     @Transactional
     override fun reserve(request: ReservationRequest): ReservationSummary {
-        reservations.forOrder(request.orderId)?.let { return summary(it) }
+        // Idempotent per order and stockist: a retried checkout gets the same hold back.
+        reservations.openForOrderAt(request.orderId, request.stockistId)?.let { return summary(it) }
         if (request.lines.isEmpty() ||
             request.lines.any { it.quantity <= 0 }
         ) {
@@ -118,7 +125,39 @@ class ReservationService(
     fun expire(id: ReservationId): ReservationSummary = close(id, ReservationStatus.EXPIRED, "Hold expired before payment")
 
     @Transactional(readOnly = true)
-    override fun reservationForOrder(orderId: OrderId): ReservationSummary? = reservations.forOrder(orderId)?.let(::summary)
+    override fun reservationsForOrder(orderId: OrderId): List<ReservationSummary> = reservations.forOrder(orderId).map(::summary)
+
+    @Transactional
+    override fun moveReservation(
+        id: ReservationId,
+        toStockistId: StockistId,
+        reason: String,
+    ): ReservationSummary {
+        val row = reservations.find(id, forUpdate = true) ?: throw NotFoundException("Reservation", id)
+        if (row.stockistId == toStockistId) return summary(row)
+        if (row.status !in setOf(ReservationStatus.ACTIVE, ReservationStatus.CONFIRMED)) {
+            throw DomainException(InventoryErrors.RESERVATION_CLOSED, "Only stock that is still on the shelf can move to another stockist.")
+        }
+        if (reservations.openForOrderAt(row.orderId, toStockistId) != null) {
+            throw DomainException(ErrorCode.CONFLICT, "That stockist already packs another part of this order.")
+        }
+        val wanted = reservations.lines(id).groupBy { it.skuId }.mapValues { (_, l) -> l.sumOf { it.quantity } }
+        // Reserve at the new stockist first: if they can't hold every line, nothing changes (INV-04).
+        val moved = reserve(ReservationRequest(row.orderId, toStockistId, wanted.map { (sku, qty) -> ReservationLineRequest(sku, qty) }))
+        // A paid order's hold stays confirmed at its new stockist.
+        if (row.status == ReservationStatus.CONFIRMED) confirm(moved.id)
+        close(id, ReservationStatus.RELEASED, reason)
+        return summary(requireNotNull(reservations.find(moved.id)))
+    }
+
+    @Transactional(readOnly = true)
+    override fun latestCountAccuracyBps(stockistId: StockistId): Int? = counts.latestAccuracyBps(stockistId)
+
+    @Transactional(readOnly = true)
+    override fun photoAttachable(
+        stockistId: StockistId?,
+        key: String,
+    ): Boolean = photos.get(key) != null && (stockistId == null || key.startsWith("stockists/$stockistId/"))
 
     @Transactional(readOnly = true)
     override fun checkPick(

@@ -17,11 +17,19 @@ export default function HomePage() {
         <p className="text-caption text-on-surface-variant">Micro-Stocking Network · Module 12</p>
         <h1 className="text-display">Ops console</h1>
         <p className="text-body text-on-surface-variant">
-          Review stockist and brand applications in{" "}
+          Work through problems in{" "}
+          <Link href="/exceptions" className="underline">
+            Exceptions
+          </Link>
+          , follow today&apos;s trips on the{" "}
+          <Link href="/dispatch" className="underline">
+            Dispatch
+          </Link>{" "}
+          board, and review applications in{" "}
           <Link href="/approvals" className="underline">
             Approvals
           </Link>
-          . Dispatch, exceptions, money and settings arrive in later build steps.
+          . Money and settings arrive in later build steps.
         </p>
       </header>
       <Card>

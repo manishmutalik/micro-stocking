@@ -3,7 +3,7 @@
 **Purpose:** what stock is where, by batch and expiry. Receiving stock a brand sends, holding stock
 for checkouts, picking, stock counts, transfers between stockists, return requests and stock alerts.
 
-**Status:** built in step 3.
+**Status:** built in step 3. Step 5: one reservation per order per stockist (a split order has several), `moveReservation` for reassignment, `reservationsForOrder`, `latestCountAccuracyBps` (DSP-01 reliability) and `photoAttachable` (pack and handover photos); receiving and count differences go to the exceptions inbox as stock mismatches.
 
 ## Data it owns
 

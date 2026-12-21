@@ -23,6 +23,7 @@ include(
     "inventory", // Module 3 (step 3: stock ledger, inbound, reservations, counts)
     "orders", // Module 4 (step 4: carts, quotes, checkout, orders, tracking)
     "payments", // Module 7 (step 4: payment collection and refunds; step 8: billing and payouts)
-    "dispatch", // Module 5 (skeleton in step 1: cities, areas + seed)
+    "dispatch", // Module 5 (step 5: availability, assignments, pick lists, slots, trips, areas)
+    "delivery", // Module 6 (step 5: carrier adapters, fake carrier, manual booking, webhooks)
     "app", // Entry point: wires every module
 )

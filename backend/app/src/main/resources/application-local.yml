@@ -17,3 +17,8 @@ microstock:
       dev-enabled: true # ops console "dev sign-in" as a seeded staff member (ops@ / admin@microstock.example)
   web:
     cors-allowed-origins: http://localhost:8081 # the stockist app's Expo web build
+  delivery:
+    fake:
+      # The test carrier (seeded for Pune) signs webhooks with a key made at start-up; the ops
+      # console's "simulate" buttons use it in-process.
+      webhook-secret: ${MICROSTOCK_FAKE_CARRIER_SECRET:${random.uuid}}
