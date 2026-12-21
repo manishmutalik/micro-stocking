@@ -23,5 +23,6 @@ A decision is changed by adding a new record that supersedes the old one, never 
 | [0015](0015-inventory-ledger-and-stockist-app.md)    | Inventory ledger with a trigger; offline-first stockist app           | Accepted |
 | [0016](0016-dispatch-and-delivery.md)                | Dispatch and delivery: stockist chosen at checkout, carrier booking   | Accepted |
 | [0017](0017-notifications.md)                        | Notifications: one queue, WhatsApp then SMS, fake providers for now   | Accepted |
+| [0018](0018-shopify-integration.md)                  | Shopify: thin app, logic in the backend, fake Shopify until a store   | Accepted |
 
 Template: copy [`template.md`](template.md).

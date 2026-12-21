@@ -260,6 +260,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/brands/{brandId}/shopify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["connection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brandId}/shopify/delivery-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["deliveryOptions_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brandId}/shopify/link-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["linkCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brandId}/shopify/products/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["syncProducts_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brandId}/shopify/stock/push": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pushStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brandId}/shopify/variants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["variants_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brandId}/shopify/variants/mapping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["map_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/brands/{brandId}/skus": {
         parameters: {
             query?: never;
@@ -445,7 +557,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["webhook"];
+        post: operations["webhook_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -942,6 +1054,166 @@ export interface paths {
         get?: never;
         put: operations["update"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shopify/app/installs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["install"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shopify/app/rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rates"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shopify/app/shops/{shop}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["shop"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shopify/app/shops/{shop}/delivery-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["deliveryOptions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shopify/app/shops/{shop}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shopify/app/shops/{shop}/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["locations"];
+        put: operations["setLocation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shopify/app/shops/{shop}/products/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["syncProducts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shopify/app/shops/{shop}/variants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["variants"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shopify/app/shops/{shop}/variants/mapping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["map"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shopify/app/webhooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["webhook"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1473,6 +1745,7 @@ export interface components {
             id: string;
             name: string;
             opening: components["schemas"]["AreaOpeningCheck"];
+            postcodes: string[];
             status: string;
         };
         AreaOpeningCheck: {
@@ -1845,6 +2118,13 @@ export interface components {
             totalPaise: number;
             trackingToken: string;
         };
+        CityLocationView: {
+            /** Format: uuid */
+            cityId: string;
+            cityName: string;
+            locationGid?: string | null;
+            locationName?: string | null;
+        };
         CityView: {
             areas: components["schemas"]["AreaView"][];
             /** Format: uuid */
@@ -1893,6 +2173,27 @@ export interface components {
             /** @enum {string} */
             option: "SAME_DAY" | "EXPRESS";
         };
+        DeliveryOptionsInput: {
+            /** Format: int64 */
+            expressRatePaise?: number | null;
+            offerExpress: boolean;
+            offerSameDay: boolean;
+            /** Format: int64 */
+            sameDayRatePaise?: number | null;
+        };
+        DeliveryOptionsView: {
+            active: boolean;
+            /** Format: int64 */
+            defaultExpressPaise: number;
+            /** Format: int64 */
+            defaultSameDayPaise: number;
+            /** Format: int64 */
+            expressRatePaise?: number | null;
+            offerExpress: boolean;
+            offerSameDay: boolean;
+            /** Format: int64 */
+            sameDayRatePaise?: number | null;
+        };
         DemoCaptureBody: {
             method?: string;
         };
@@ -1939,6 +2240,12 @@ export interface components {
             /** Format: int32 */
             totalUnits: number;
         };
+        InstallBody: {
+            accessToken: string;
+            linkCode?: string | null;
+            scopes?: string;
+            shop: string;
+        };
         InstructionsBody: {
             instructions?: string;
         };
@@ -1947,6 +2254,23 @@ export interface components {
             /** Format: email */
             email?: string | null;
             phone: string;
+        };
+        LinkBody: {
+            code: string;
+        };
+        LinkCodeView: {
+            code: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        LocationBody: {
+            /** Format: uuid */
+            cityId: string;
+            locationGid: string;
+        };
+        LocationOptionView: {
+            locationGid: string;
+            name: string;
         };
         LogoUploadView: {
             logoUrl: string;
@@ -1958,6 +2282,11 @@ export interface components {
             /** Format: int64 */
             pricePaise?: number | null;
             reason?: string | null;
+        };
+        MappingBody: {
+            /** Format: uuid */
+            skuId?: string | null;
+            variantGid: string;
         };
         MeView: {
             /** Format: uuid */
@@ -2194,6 +2523,14 @@ export interface components {
             smsEnabled: boolean;
             whatsappEnabled: boolean;
         };
+        ProductSyncResult: {
+            /** Format: int32 */
+            mapped: number;
+            /** Format: int32 */
+            newlyMatched: number;
+            /** Format: int32 */
+            variants: number;
+        };
         QuoteBody: {
             /** @enum {string} */
             deliveryOption?: "SAME_DAY" | "EXPRESS";
@@ -2221,6 +2558,9 @@ export interface components {
             shortLines: string[];
             /** Format: int64 */
             totalPaise: number;
+        };
+        RatesResponse: {
+            rates: components["schemas"]["ShippingRate"][];
         };
         ReceiveInput: {
             cartons: components["schemas"]["CartonReceipt"][];
@@ -2301,6 +2641,52 @@ export interface components {
             usedBy: string;
             value?: string | null;
         };
+        ShippingRate: {
+            currency: string;
+            description: string;
+            service_code: string;
+            service_name: string;
+            total_price: string;
+        };
+        ShopStatusView: {
+            /** Format: uuid */
+            brandId?: string | null;
+            shop: string;
+            status: string;
+        };
+        ShopifyConnectionView: {
+            activity: components["schemas"]["SyncLogView"][];
+            brandName?: string | null;
+            deliveryOptions?: components["schemas"]["DeliveryOptionsView"] | null;
+            eligibilityNote?: string | null;
+            eligible: boolean;
+            installUrl?: string | null;
+            /** Format: date-time */
+            linkedAt?: string | null;
+            locations: components["schemas"]["CityLocationView"][];
+            /** Format: int32 */
+            mappedCount: number;
+            recentOrders: components["schemas"]["ShopifyOrderView"][];
+            shopDomain?: string | null;
+            shopName?: string | null;
+            status?: string | null;
+            syncErrors: components["schemas"]["SyncLogView"][];
+            /** Format: date-time */
+            uninstalledAt?: string | null;
+            /** Format: int32 */
+            variantCount: number;
+        };
+        ShopifyOrderView: {
+            cancelledOnShop: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            orderId?: string | null;
+            reason?: string | null;
+            shopifyOrderName: string;
+            status: string;
+            tracking: string;
+        };
         SimulateBody: {
             /** Format: int32 */
             dropSequence?: number | null;
@@ -2326,6 +2712,12 @@ export interface components {
             shelfLifeMonths: number;
             /** Format: int32 */
             weightGrams: number;
+        };
+        SkuOptionView: {
+            barcode: string;
+            /** Format: uuid */
+            id: string;
+            label: string;
         };
         SkuPatch: {
             barcode?: string | null;
@@ -2586,6 +2978,13 @@ export interface components {
             lines: components["schemas"]["CountedBatch"][];
             reason?: string | null;
         };
+        SyncLogView: {
+            /** Format: date-time */
+            at: string;
+            kind: string;
+            message: string;
+            ok: boolean;
+        };
         SystemStatus: {
             data: {
                 [key: string]: number;
@@ -2716,6 +3115,7 @@ export interface components {
         UpdateAreaInput: {
             boundary?: components["schemas"]["GeoPoint"][] | null;
             name?: string | null;
+            postcodes?: string[] | null;
             reason?: string | null;
             status?: string | null;
         };
@@ -2724,6 +3124,23 @@ export interface components {
             cityId?: string | null;
             reason: string;
             value?: string | null;
+        };
+        VariantMappingView: {
+            skus: components["schemas"]["SkuOptionView"][];
+            variants: components["schemas"]["VariantView"][];
+        };
+        VariantView: {
+            barcode?: string | null;
+            matchedBy?: string | null;
+            /** Format: int64 */
+            pricePaise?: number | null;
+            productTitle: string;
+            sku?: string | null;
+            /** Format: uuid */
+            skuId?: string | null;
+            skuLabel?: string | null;
+            variantGid: string;
+            variantTitle?: string | null;
         };
         VerificationBody: {
             /** @enum {string|null} */
@@ -2735,6 +3152,11 @@ export interface components {
         WebhookAnswer: {
             /** @enum {string} */
             outcome: "APPLIED" | "DUPLICATE" | "IGNORED" | "REJECTED_NO_PROOF" | "UNKNOWN_BOOKING";
+        };
+        WebhookResult: {
+            duplicate: boolean;
+            outcome: string;
+            processed: boolean;
         };
     };
     responses: never;
@@ -3191,6 +3613,166 @@ export interface operations {
             };
         };
     };
+    connection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ShopifyConnectionView"];
+                };
+            };
+        };
+    };
+    deliveryOptions_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryOptionsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ShopifyConnectionView"];
+                };
+            };
+        };
+    };
+    linkCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LinkCodeView"];
+                };
+            };
+        };
+    };
+    syncProducts_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProductSyncResult"];
+                };
+            };
+        };
+    };
+    pushStock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    variants_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VariantMappingView"];
+                };
+            };
+        };
+    };
+    map_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MappingBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VariantMappingView"];
+                };
+            };
+        };
+    };
     list: {
         parameters: {
             query?: never;
@@ -3540,7 +4122,7 @@ export interface operations {
             };
         };
     };
-    webhook: {
+    webhook_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -4340,6 +4922,298 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SettingView"];
+                };
+            };
+        };
+    };
+    install: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Microstock-App-Secret"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstallBody"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ShopStatusView"];
+                };
+            };
+        };
+    };
+    rates: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Microstock-App-Secret"?: string;
+                "X-Shopify-Shop-Domain": string;
+                "X-Shopify-Hmac-Sha256"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": string;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RatesResponse"];
+                };
+            };
+        };
+    };
+    shop: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Microstock-App-Secret"?: string;
+            };
+            path: {
+                shop: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ShopifyConnectionView"];
+                };
+            };
+        };
+    };
+    deliveryOptions: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Microstock-App-Secret"?: string;
+            };
+            path: {
+                shop: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryOptionsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ShopifyConnectionView"];
+                };
+            };
+        };
+    };
+    link: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Microstock-App-Secret"?: string;
+            };
+            path: {
+                shop: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ShopifyConnectionView"];
+                };
+            };
+        };
+    };
+    locations: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Microstock-App-Secret"?: string;
+            };
+            path: {
+                shop: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LocationOptionView"][];
+                };
+            };
+        };
+    };
+    setLocation: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Microstock-App-Secret"?: string;
+            };
+            path: {
+                shop: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocationBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ShopifyConnectionView"];
+                };
+            };
+        };
+    };
+    syncProducts: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Microstock-App-Secret"?: string;
+            };
+            path: {
+                shop: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProductSyncResult"];
+                };
+            };
+        };
+    };
+    variants: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Microstock-App-Secret"?: string;
+            };
+            path: {
+                shop: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VariantMappingView"];
+                };
+            };
+        };
+    };
+    map: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Microstock-App-Secret"?: string;
+            };
+            path: {
+                shop: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MappingBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VariantMappingView"];
+                };
+            };
+        };
+    };
+    webhook: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Microstock-App-Secret"?: string;
+                "X-Shopify-Topic": string;
+                "X-Shopify-Shop-Domain": string;
+                "X-Shopify-Webhook-Id": string;
+                "X-Shopify-Hmac-Sha256"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": string;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebhookResult"];
                 };
             };
         };

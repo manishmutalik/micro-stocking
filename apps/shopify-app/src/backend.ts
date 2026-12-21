@@ -32,7 +32,12 @@ export class Backend {
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         ...headers,
       },
-      body: body === undefined ? undefined : raw ? (body as NonNullable<RequestInit["body"]>) : JSON.stringify(body),
+      body:
+        body === undefined
+          ? undefined
+          : raw
+            ? (body as NonNullable<RequestInit["body"]>)
+            : JSON.stringify(body),
     });
     const text = await response.text();
     let parsed: unknown = text;

@@ -6,6 +6,8 @@ import { shopifyGateway } from "./shopify.ts";
 
 const config = configFromEnv();
 const port = Number(process.env.PORT ?? 3003);
-createShopifyApp({ config, shopify: shopifyGateway(config), backend: new Backend(config.backendUrl, config.backendSecret) }).listen(port, () =>
-  console.log(`shopify-app listening on :${port} (backend ${config.backendUrl})`),
-);
+createShopifyApp({
+  config,
+  shopify: shopifyGateway(config),
+  backend: new Backend(config.backendUrl, config.backendSecret),
+}).listen(port, () => console.log(`shopify-app listening on :${port} (backend ${config.backendUrl})`));

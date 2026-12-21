@@ -10,6 +10,7 @@ from `main`: every merged PR goes live. The production target is still AWS Mumba
 | micro-stockist-api                         | Backend (Docker)      | Spring profile `demo`: seed data, OTPs shown on screen, dev ops sign-in. JVM tuned for 512 MB.  |
 | micro-stockist-storefront / -brands / -ops | Next.js               | Free web services.                                                                              |
 | micro-stockist-app                         | Static site           | Stockist app's web build.                                                                       |
+| micro-stockist-shopify                     | Node                  | Shopify app (step 7). Idle until a Shopify Partner app points at it.                            |
 
 Free web services sleep after 15 idle minutes; the first request after that takes a minute or more
 (the backend longest). Catalogue images live in `/tmp` and reset on each deploy until S3 arrives.
@@ -22,6 +23,15 @@ Render may add a suffix to a service's URL, so these are set by hand (marked `sy
 - storefront, brands, ops: `BACKEND_URL` = the API's URL
 - brands: `STOREFRONT_URL` = the storefront's URL
 - stockist app: `EXPO_PUBLIC_BACKEND_URL` = the API's URL (build time, so redeploy after setting it)
+- shopify: `BACKEND_URL` = the API's URL; `SHOPIFY_APP_URL` = its own URL. `SHOPIFY_API_KEY` and
+  `SHOPIFY_API_SECRET` come from the Shopify Partner dashboard once the app is created
+- `micro-stockist-api`: `SHOPIFY_API_SECRET` (same client secret), `SHOPIFY_APP_URL` (the shopify
+  service's URL) and `SHOPIFY_INSTALL_URL` (the app's install link). `MICROSTOCK_SHOPIFY_APP_SECRET`
+  is generated and shared with the shopify service automatically
+
+Until a real store is connected the backend talks to a fake Shopify. Set
+`MICROSTOCK_SHOPIFY_ADMIN=http` on the API only when a development store is installed (see
+`apps/shopify-app/README.md`).
 
 ## Demo only
 

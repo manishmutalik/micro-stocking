@@ -43,7 +43,10 @@ export function createShopifyApp(deps: AppDeps): Server {
       const status = error instanceof HttpError ? error.status : 500;
       if (status === 500) log(`shopify-app error on ${req.method} ${req.url}: ${String(error)}`);
       if (!res.headersSent) {
-        json(res, status, { code: status === 401 ? "UNAUTHENTICATED" : "ERROR", message: error instanceof HttpError ? error.message : "Something went wrong." });
+        json(res, status, {
+          code: status === 401 ? "UNAUTHENTICATED" : "ERROR",
+          message: error instanceof HttpError ? error.message : "Something went wrong.",
+        });
       }
     });
   });
@@ -72,7 +75,8 @@ function page(deps: AppDeps, res: ServerResponse) {
 // SHP-01: only webhooks signed by Shopify reach the backend (which checks the signature again).
 async function webhook(deps: AppDeps, req: IncomingMessage, res: ServerResponse) {
   const raw = await readBody(req);
-  if (!(await deps.shopify.validWebhook(raw.toString("utf8"), req, res))) throw new HttpError(401, "Invalid webhook signature");
+  if (!(await deps.shopify.validWebhook(raw.toString("utf8"), req, res)))
+    throw new HttpError(401, "Invalid webhook signature");
   const forwarded = await deps.backend.call("POST", "webhooks", new Uint8Array(raw), {
     "X-Shopify-Topic": header(req, "x-shopify-topic"),
     "X-Shopify-Shop-Domain": header(req, "x-shopify-shop-domain"),
@@ -111,7 +115,8 @@ async function api(deps: AppDeps, req: IncomingMessage, res: ServerResponse, pat
   }
   const store = `shops/${encodeURIComponent(shop)}`;
   const body = req.method === "GET" ? undefined : JSON.parse((await readBody(req)).toString("utf8") || "{}");
-  const call = (method: string, target: string, payload?: unknown) => deps.backend.call(method, target, payload);
+  const call = (method: string, target: string, payload?: unknown) =>
+    deps.backend.call(method, target, payload);
 
   const routes: Record<string, () => Promise<{ status: number; body: unknown }>> = {
     "GET connection": () => connection(deps, shop, token),

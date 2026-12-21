@@ -61,8 +61,19 @@ before(async () => {
   });
   await new Promise<void>((r) => backend.listen(0, r));
   const backendUrl = `http://127.0.0.1:${(backend.address() as AddressInfo).port}`;
-  const config = { ...configFromEnv({}), apiKey: "client-id-123", apiSecret: SECRET, backendUrl, backendSecret: "app-secret" };
-  app = createShopifyApp({ config, shopify: gateway, backend: new Backend(backendUrl, "app-secret"), log: () => {} });
+  const config = {
+    ...configFromEnv({}),
+    apiKey: "client-id-123",
+    apiSecret: SECRET,
+    backendUrl,
+    backendSecret: "app-secret",
+  };
+  app = createShopifyApp({
+    config,
+    shopify: gateway,
+    backend: new Backend(backendUrl, "app-secret"),
+    log: () => {},
+  });
   await new Promise<void>((r) => app.listen(0, r));
   appUrl = `http://127.0.0.1:${(app.address() as AddressInfo).port}`;
 });
@@ -88,13 +99,18 @@ test("serves the embedded settings screen, framable only by Shopify admin", asyn
   const html = await res.text();
   assert.match(html, /<meta name="shopify-api-key" content="client-id-123" \/>/);
   assert.match(html, /cdn\.shopify\.com\/shopifycloud\/app-bridge\.js/);
-  assert.match(res.headers.get("content-security-policy") ?? "", /frame-ancestors https:\/\/\*\.myshopify\.com https:\/\/admin\.shopify\.com/);
+  assert.match(
+    res.headers.get("content-security-policy") ?? "",
+    /frame-ancestors https:\/\/\*\.myshopify\.com https:\/\/admin\.shopify\.com/,
+  );
   assert.equal(escapeHtml(`<b>"x"</b>`), "&lt;b&gt;&quot;x&quot;&lt;/b&gt;");
 });
 
 test("SHP-01 forwards a signed webhook with its headers and exact body", async () => {
   const body = `{"id":5512345,"name":"#1042", "financial_status":"paid"}`;
-  answers["POST /api/v1/shopify/app/webhooks"] = [{ status: 200, body: { processed: true, duplicate: false, outcome: "IMPORTED" } }];
+  answers["POST /api/v1/shopify/app/webhooks"] = [
+    { status: 200, body: { processed: true, duplicate: false, outcome: "IMPORTED" } },
+  ];
   const res = await fetch(`${appUrl}/webhooks`, {
     method: "POST",
     headers: {
@@ -119,7 +135,12 @@ test("SHP-01 forwards a signed webhook with its headers and exact body", async (
 test("SHP-01 refuses an unsigned or tampered webhook without calling the backend", async () => {
   const res = await fetch(`${appUrl}/webhooks`, {
     method: "POST",
-    headers: { "x-shopify-topic": "orders/create", "x-shopify-shop-domain": SHOP, "x-shopify-webhook-id": "wh-2", "x-shopify-hmac-sha256": sign("{}") },
+    headers: {
+      "x-shopify-topic": "orders/create",
+      "x-shopify-shop-domain": SHOP,
+      "x-shopify-webhook-id": "wh-2",
+      "x-shopify-hmac-sha256": sign("{}"),
+    },
     body: `{"id":1}`,
   });
   assert.equal(res.status, 401);
@@ -131,7 +152,12 @@ test("a backend outage makes Shopify retry the webhook later", async () => {
   answers["POST /api/v1/shopify/app/webhooks"] = [{ status: 500, body: { code: "INTERNAL" } }];
   const res = await fetch(`${appUrl}/webhooks`, {
     method: "POST",
-    headers: { "x-shopify-topic": "orders/create", "x-shopify-shop-domain": SHOP, "x-shopify-webhook-id": "wh-3", "x-shopify-hmac-sha256": sign(body) },
+    headers: {
+      "x-shopify-topic": "orders/create",
+      "x-shopify-shop-domain": SHOP,
+      "x-shopify-webhook-id": "wh-3",
+      "x-shopify-hmac-sha256": sign(body),
+    },
     body,
   });
   assert.equal(res.status, 503);
@@ -139,15 +165,35 @@ test("a backend outage makes Shopify retry the webhook later", async () => {
 
 test("flow 6 answers Shopify's signed rate request with the backend's rates, and no rates on any trouble", async () => {
   const body = `{"rate":{"destination":{"country":"IN","postal_code":"411045"},"items":[]}}`;
-  const rates = { rates: [{ service_name: "Same-day delivery", service_code: "MICROSTOCK_SAME_DAY", total_price: "4900", currency: "INR" }] };
-  answers["POST /api/v1/shopify/app/rates"] = [{ status: 200, body: rates }, { status: 500, body: {} }];
+  const rates = {
+    rates: [
+      {
+        service_name: "Same-day delivery",
+        service_code: "MICROSTOCK_SAME_DAY",
+        total_price: "4900",
+        currency: "INR",
+      },
+    ],
+  };
+  answers["POST /api/v1/shopify/app/rates"] = [
+    { status: 200, body: rates },
+    { status: 500, body: {} },
+  ];
   const call = () =>
-    fetch(`${appUrl}/carrier/rates`, { method: "POST", headers: { "x-shopify-shop-domain": SHOP, "x-shopify-hmac-sha256": sign(body) }, body });
+    fetch(`${appUrl}/carrier/rates`, {
+      method: "POST",
+      headers: { "x-shopify-shop-domain": SHOP, "x-shopify-hmac-sha256": sign(body) },
+      body,
+    });
   assert.deepEqual(await (await call()).json(), rates);
   assert.equal(only(seen).headers["x-shopify-shop-domain"], SHOP);
   assert.deepEqual(await (await call()).json(), { rates: [] });
 
-  const forged = await fetch(`${appUrl}/carrier/rates`, { method: "POST", headers: { "x-shopify-hmac-sha256": "nope" }, body });
+  const forged = await fetch(`${appUrl}/carrier/rates`, {
+    method: "POST",
+    headers: { "x-shopify-hmac-sha256": "nope" },
+    body,
+  });
   assert.equal(forged.status, 401);
 });
 
@@ -164,11 +210,17 @@ test("flow 1 a store's first visit exchanges the session token and records the i
     { status: 404, body: { code: "NOT_FOUND" } },
     { status: 200, body: { status: "PENDING_LINK" } },
   ];
-  const res = await fetch(`${appUrl}/api/connection`, { headers: { authorization: "Bearer good-session-token" } });
+  const res = await fetch(`${appUrl}/api/connection`, {
+    headers: { authorization: "Bearer good-session-token" },
+  });
   assert.deepEqual(await res.json(), { status: "PENDING_LINK" });
   assert.deepEqual(exchanges, [`${SHOP}:good-session-token`]);
   const install = seen.find((s) => s.url === "/api/v1/shopify/app/installs");
-  assert.deepEqual(JSON.parse(install?.body ?? "{}"), { shop: SHOP, accessToken: "shpat_offline", scopes: "read_products,write_inventory" });
+  assert.deepEqual(JSON.parse(install?.body ?? "{}"), {
+    shop: SHOP,
+    accessToken: "shpat_offline",
+    scopes: "read_products,write_inventory",
+  });
 
   // Next visit: the backend knows the store, so no new exchange.
   seen.length = 0;
@@ -181,8 +233,16 @@ test("flow 1 a store's first visit exchanges the session token and records the i
 test("the screen's calls go to the store's backend endpoints", async () => {
   const auth = { authorization: "Bearer good-session-token", "content-type": "application/json" };
   await fetch(`${appUrl}/api/link`, { method: "POST", headers: auth, body: `{"code":"MS-7KQ2-XH4P"}` });
-  await fetch(`${appUrl}/api/variants/mapping`, { method: "PUT", headers: auth, body: `{"variantGid":"gid://shopify/ProductVariant/1","skuId":null}` });
-  await fetch(`${appUrl}/api/delivery-options`, { method: "PUT", headers: auth, body: `{"offerSameDay":true,"offerExpress":false}` });
+  await fetch(`${appUrl}/api/variants/mapping`, {
+    method: "PUT",
+    headers: auth,
+    body: `{"variantGid":"gid://shopify/ProductVariant/1","skuId":null}`,
+  });
+  await fetch(`${appUrl}/api/delivery-options`, {
+    method: "PUT",
+    headers: auth,
+    body: `{"offerSameDay":true,"offerExpress":false}`,
+  });
   await fetch(`${appUrl}/api/locations`, { headers: auth });
   assert.deepEqual(
     seen.map((s) => `${s.method} ${s.url}`),
