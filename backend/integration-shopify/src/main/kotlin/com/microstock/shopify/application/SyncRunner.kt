@@ -166,12 +166,18 @@ class SyncSteps(
         sync.log(shop.id, link.cityId, LogKind.TRACKING_OUT, true, "Order ${link.shopifyOrderName}: $text", link.shopifyOrderName)
     }
 
-    // Flow 6: Shopify asks the app for same-day and express rates at checkout.
+    // Store set-up after linking: the order and uninstall webhooks the app needs (SHP-01/03/05), then flow 6
+    // (Shopify asks the app for same-day and express rates at checkout).
     private fun setupCarrier(
         shop: ShopRow,
         access: ShopAccess,
     ) {
-        val id = admin.registerCarrierService(access, properties.carrierName, "${properties.appUrl.trimEnd('/')}/carrier/rates")
+        val appUrl = properties.appUrl.trimEnd('/')
+        val added = admin.ensureWebhooks(access, "$appUrl/webhooks", STORE_WEBHOOKS)
+        if (added.isNotEmpty()) {
+            sync.log(shop.id, shop.cityId, LogKind.SETTINGS, true, "Shopify now sends us your orders and app changes")
+        }
+        val id = admin.registerCarrierService(access, properties.carrierName, "$appUrl/carrier/rates")
         shops.setCarrierService(shop.id, id)
         sync.log(shop.id, shop.cityId, LogKind.SETTINGS, true, "Same-day and express delivery offered at your checkout")
     }
@@ -245,7 +251,10 @@ class SyncSteps(
                 TaskKind.FULFIL to "Tracking update",
                 TaskKind.MARK_DELIVERED to "Delivered update",
                 TaskKind.MARK_FAILED to "Failed-delivery update",
-                TaskKind.SETUP_CARRIER to "Checkout delivery options",
+                TaskKind.SETUP_CARRIER to "Store set-up (webhooks, checkout delivery options)",
             )
+
+        // Same topics as apps/shopify-app/shopify.app.toml; privacy topics are set in Shopify's Dev Dashboard.
+        val STORE_WEBHOOKS = listOf("APP_UNINSTALLED", "ORDERS_CREATE", "ORDERS_PAID", "ORDERS_CANCELLED")
     }
 }
