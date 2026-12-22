@@ -2452,7 +2452,12 @@ export interface components {
         };
         InstallBody: {
             accessToken: string;
+            /** Format: date-time */
+            expiresAt?: string | null;
             linkCode?: string | null;
+            refreshToken?: string | null;
+            /** Format: date-time */
+            refreshTokenExpiresAt?: string | null;
             scopes?: string;
             shop: string;
         };
@@ -2930,6 +2935,7 @@ export interface components {
             locations: components["schemas"]["CityLocationView"][];
             /** Format: int32 */
             mappedCount: number;
+            needsToken: boolean;
             recentOrders: components["schemas"]["ShopifyOrderView"][];
             shopDomain?: string | null;
             shopName?: string | null;

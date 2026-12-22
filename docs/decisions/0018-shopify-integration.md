@@ -21,7 +21,12 @@ buildable and testable without real Shopify credentials.
    decision here needs network data (stock, areas, orders) that lives in the backend.
 2. **Shopify-managed install and token exchange.** No OAuth redirect: on a store's first visit the app
    swaps the session token for an offline access token and hands it to the backend, which keeps it
-   encrypted (`DocumentCipher`). Offline tokens don't expire; uninstalling wipes it (SHP-05).
+   encrypted (`DocumentCipher`); uninstalling wipes it (SHP-05). The token is the **expiring** kind
+   (about an hour) with a refresh token: Shopify answers 403 to non-expiring tokens for apps created
+   since 1 April 2026. `ShopAccessor` renews it 5 minutes before it expires (`client_id`,
+   `client_secret`, `refresh_token` to `/admin/oauth/access_token`) and stores the rotated refresh token
+   in its own transaction. A refused renewal, or an old non-expiring token, sets `needsToken` and the
+   app fetches a new pair the next time the store opens it.
 3. **Brand linked by a one-time code.** Installing only creates a `PENDING_LINK` shop. The brand makes
    a code in the brand portal and pastes it in the app, so a store can never attach itself to someone
    else's brand. Codes last `shopify.linkCodeValidMinutes`.

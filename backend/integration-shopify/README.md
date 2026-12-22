@@ -11,7 +11,7 @@ store is connected.
 
 | Table | What |
 | --- | --- |
-| `shopify_shops` | One row per install: domain, brand once linked, status (`PENDING_LINK`, `ACTIVE`, `INACTIVE`), encrypted access token, checkout delivery options, carrier service ID |
+| `shopify_shops` | One row per install: domain, brand once linked, status (`PENDING_LINK`, `ACTIVE`, `INACTIVE`), encrypted access token with its expiry and encrypted refresh token (renewed by `ShopAccessor`), checkout delivery options, carrier service ID |
 | `shopify_link_codes` | One-time codes a brand makes to link a store |
 | `shopify_locations` | The Shopify location created per city ("Same-day delivery · Pune") |
 | `shopify_variants` | The store's variants as last read |

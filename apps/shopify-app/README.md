@@ -15,8 +15,11 @@ the backend's `integration-shopify` module, which holds all the logic and the st
 | `POST /carrier/rates` | Shopify asks for delivery options at checkout (flow 6). Answers "no rates" on any trouble           |
 | `GET /health`         | Liveness                                                                                            |
 
-On a store's first visit the app swaps the session token for an offline access token (token
-exchange) and sends it to the backend, which keeps it encrypted. The brand then links the store to
+On a store's first visit the app swaps the session token for an expiring offline access token and its
+refresh token (token exchange with `expiring: true`; Shopify refuses non-expiring tokens for apps made
+since April 2026) and sends both to the backend, which keeps them encrypted and renews the access token
+before it expires. If the backend reports `needsToken` (an old token, or a refresh token that ran out),
+the app fetches a new pair the next time the store opens it. The brand then links the store to
 its account with a code from the brand portal.
 
 ## Settings
@@ -54,7 +57,7 @@ store to its order and uninstall webhooks itself once the store is linked.
 5. **Protected customer data:** app → Settings → Access requests → Protected customer data →
    Manage → name, address, phone → Request access (granted at once for development).
 6. **Secrets:** app → Settings → copy Client ID and Client secret. Set `SHOPIFY_API_KEY` (client ID)
-   and `SHOPIFY_API_SECRET` on this service, `SHOPIFY_API_SECRET` and `SHOPIFY_APP_URL` on the API,
+   and `SHOPIFY_API_SECRET` on this service, `SHOPIFY_API_KEY`, `SHOPIFY_API_SECRET` and `SHOPIFY_APP_URL` on the API,
    then `MICROSTOCK_SHOPIFY_ADMIN=http` on the API.
 7. **Install:** app → Installs → Install app → pick the dev store. Open the app in the store's admin,
    make a connection code on the brand portal's Shopify page and paste it.

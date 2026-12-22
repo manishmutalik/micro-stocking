@@ -23,6 +23,7 @@ import com.microstock.shopify.infrastructure.JdbcSync
 import com.microstock.shopify.infrastructure.LogKind
 import com.microstock.shopify.infrastructure.ShopRow
 import com.microstock.shopify.infrastructure.ShopStatus
+import com.microstock.shopify.infrastructure.StoredToken
 import com.microstock.shopify.infrastructure.TaskKind
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -79,11 +80,15 @@ class ShopConnections(
      * the install link connects the store straight away.
      */
     @Transactional
+    @Suppress("LongParameterList") // the token exchange's answer, field by field
     fun recordInstall(
         rawDomain: String,
         accessToken: String,
         scopes: String,
         linkCode: String?,
+        expiresAt: Instant? = null,
+        refreshToken: String? = null,
+        refreshExpiresAt: Instant? = null,
     ): ShopRow {
         val domain = ShopDomain.normalise(rawDomain) ?: throw ValidationException("That isn't a myshopify.com store address.")
         if (accessToken.isBlank()) throw ValidationException("The access token is missing.")
@@ -91,7 +96,14 @@ class ShopConnections(
         val back = previous?.brandId?.let(catalogue::brand)?.takeIf(::eligible)
         val otherShop = back?.let { shops.activeForBrand(it.id) }?.takeIf { it.shopDomain != domain }
         val status = if (back != null && otherShop == null) ShopStatus.ACTIVE else ShopStatus.PENDING_LINK
-        val id = shops.saveInstall(domain, cipher.encrypt(accessToken.toByteArray()), scopes, status)
+        val token =
+            StoredToken(
+                token = cipher.encrypt(accessToken.toByteArray()),
+                expiresAt = expiresAt,
+                refreshToken = refreshToken?.ifBlank { null }?.let { cipher.encrypt(it.toByteArray()) },
+                refreshExpiresAt = refreshExpiresAt,
+            )
+        val id = shops.saveInstall(domain, token, scopes, status)
         sync.log(id, previous?.cityId, LogKind.INSTALL, true, if (previous == null) "App installed" else "App installed again")
         refreshName(id)
         val shop = requireNotNull(shops.find(id))

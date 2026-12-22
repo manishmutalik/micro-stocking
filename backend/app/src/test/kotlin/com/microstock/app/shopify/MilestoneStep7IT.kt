@@ -19,7 +19,10 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
 import org.springframework.jdbc.core.simple.JdbcClient
+import org.springframework.test.web.servlet.get
 import tools.jackson.databind.JsonNode
+import java.time.Duration
+import java.time.Instant
 import java.util.UUID
 import kotlin.random.Random
 
@@ -329,18 +332,64 @@ class MilestoneStep7IT : DispatchTestSupport() {
         fakeShopify.reset()
     }
 
+    @Test
+    fun `an access token about to expire is renewed, and an old non-expiring one is swapped when the app opens`() {
+        // An old non-expiring token: Shopify refuses it for new apps, so the app must fetch a new one.
+        install(expiresAt = null)
+        link()
+        assertThat(appShop()["needsToken"].asBoolean()).isTrue()
+
+        // The app fetched an expiring token; once it is about to run out, the next call renews it.
+        install()
+        assertThat(appShop()["needsToken"].asBoolean()).isFalse()
+        jdbc
+            .sql("UPDATE shopify_shops SET token_expires_at = now() + interval '1 minute' WHERE shop_domain = :d")
+            .param("d", shop)
+            .update()
+        fakeShopify.reset()
+        postJson("/api/v1/brands/$ghee/shopify/products/sync", "", gheeUser())
+        assertThat(fakeShopify.calls.filter { it.operation == "renewToken" && it.shopDomain == shop }).hasSize(1)
+        val expires =
+            jdbc
+                .sql("SELECT token_expires_at FROM shopify_shops WHERE shop_domain = :d")
+                .param("d", shop)
+                .query(java.sql.Timestamp::class.java)
+                .single()
+                .toInstant()
+        assertThat(expires).isAfter(Instant.now().plus(Duration.ofMinutes(50)))
+        // A fresh token isn't renewed again.
+        postJson("/api/v1/brands/$ghee/shopify/products/sync", "", gheeUser())
+        assertThat(fakeShopify.calls.filter { it.operation == "renewToken" }).hasSize(1)
+    }
+
     // --- helpers -----------------------------------------------------------------------------------------
 
     // One sign-in for the whole class: the OTP rate limit (IDN-01) allows only a few codes per phone per hour.
     private fun gheeUser(): String = gheeBearer ?: signInWithOtp("9810000003", "BRAND").also { gheeBearer = it }
 
-    private fun install(): JsonNode =
-        postJson(
+    // Shopify's expiring offline token (ADR 0018): an hour of access and a refresh token that renews it.
+    private fun install(expiresAt: Instant? = Instant.now().plusSeconds(3600)): JsonNode {
+        val expiring =
+            expiresAt?.let {
+                ""","expiresAt":"$it","refreshToken":"shprt_${UUID.randomUUID()}",""" +
+                    """"refreshTokenExpiresAt":"${Instant.now().plus(Duration.ofDays(90))}""""
+            } ?: ""
+        return postJson(
             "/api/v1/shopify/app/installs",
-            """{"shop":"$shop","accessToken":"shpat_${UUID.randomUUID()}","scopes":"read_products,write_inventory"}""",
+            """{"shop":"$shop","accessToken":"shpat_${UUID.randomUUID()}","scopes":"read_products,write_inventory"$expiring}""",
             null,
             app,
         )
+    }
+
+    private fun appShop(): JsonNode {
+        val result =
+            mockMvc
+                .get("/api/v1/shopify/app/shops/$shop") { header("X-Microstock-App-Secret", appSecret) }
+                .andExpect { status { isOk() } }
+                .andReturn()
+        return objectMapper.readTree(result.response.contentAsString)
+    }
 
     private fun link(): JsonNode {
         val code = postJson("/api/v1/brands/$ghee/shopify/link-code", "", gheeUser())["code"].asString()

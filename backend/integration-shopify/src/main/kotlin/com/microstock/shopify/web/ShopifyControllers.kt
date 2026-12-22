@@ -41,6 +41,7 @@ import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import tools.jackson.databind.ObjectMapper
 import java.security.MessageDigest
+import java.time.Instant
 import java.util.UUID
 
 /** Body of `POST /shopify/app/installs`: what the app received from Shopify for a store. */
@@ -49,6 +50,10 @@ data class InstallBody(
     val accessToken: String,
     val scopes: String = "",
     val linkCode: String? = null,
+    /** When the access token expires; null for an old non-expiring token. */
+    val expiresAt: Instant? = null,
+    val refreshToken: String? = null,
+    val refreshTokenExpiresAt: Instant? = null,
 )
 
 /** Body of `POST .../link`: the brand's connection code. */
@@ -98,7 +103,16 @@ class ShopifyAppController(
         @RequestBody body: InstallBody,
     ): ShopStatusView {
         trust(secret)
-        val shop = connections.recordInstall(body.shop, body.accessToken, body.scopes, body.linkCode?.ifBlank { null })
+        val shop =
+            connections.recordInstall(
+                body.shop,
+                body.accessToken,
+                body.scopes,
+                body.linkCode?.ifBlank { null },
+                body.expiresAt,
+                body.refreshToken,
+                body.refreshTokenExpiresAt,
+            )
         return ShopStatusView(shop.shopDomain, shop.status.name, shop.brandId)
     }
 

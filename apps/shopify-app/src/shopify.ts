@@ -11,10 +11,22 @@ import type { AppConfig } from "./config.ts";
 export interface ShopifyGateway {
   /** The store a verified App Bridge session token belongs to. Throws if the token isn't valid. */
   shopFromSessionToken(token: string): Promise<string>;
-  /** Exchanges a session token for the store's offline access token (Shopify managed install). */
-  offlineToken(shop: string, sessionToken: string): Promise<{ accessToken: string; scope: string }>;
+  /**
+   * Exchanges a session token for the store's offline access token (Shopify managed install). Always the
+   * expiring kind with a refresh token: Shopify refuses non-expiring tokens for new apps (ADR 0018).
+   */
+  offlineToken(shop: string, sessionToken: string): Promise<OfflineToken>;
   /** True when a webhook request carries Shopify's signature over [rawBody] and its headers. */
   validWebhook(rawBody: string, req: IncomingMessage, res: ServerResponse): Promise<boolean>;
+}
+
+/** An expiring offline access token and the refresh token that renews it (ISO times). */
+export interface OfflineToken {
+  accessToken: string;
+  scope: string;
+  expiresAt: string | null;
+  refreshToken: string | null;
+  refreshTokenExpiresAt: string | null;
 }
 
 /** Shopify's HMAC (base64 SHA-256 under the client secret), compared in constant time. */
@@ -47,9 +59,16 @@ export function shopifyGateway(config: AppConfig): ShopifyGateway {
         shop,
         sessionToken,
         requestedTokenType: RequestedTokenType.OfflineAccessToken,
+        expiring: true,
       });
       if (!session.accessToken) throw new Error("Shopify returned no access token");
-      return { accessToken: session.accessToken, scope: session.scope ?? "" };
+      return {
+        accessToken: session.accessToken,
+        scope: session.scope ?? "",
+        expiresAt: session.expires?.toISOString() ?? null,
+        refreshToken: session.refreshToken ?? null,
+        refreshTokenExpiresAt: session.refreshTokenExpires?.toISOString() ?? null,
+      };
     },
     async validWebhook(rawBody, req, res) {
       const result = await shopify.webhooks.validate({ rawBody, rawRequest: req, rawResponse: res });

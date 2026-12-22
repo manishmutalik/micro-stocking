@@ -35,7 +35,13 @@ const gateway: ShopifyGateway = {
   },
   async offlineToken(shop, sessionToken) {
     exchanges.push(`${shop}:${sessionToken}`);
-    return { accessToken: "shpat_offline", scope: "read_products,write_inventory" };
+    return {
+      accessToken: "shpat_offline",
+      scope: "read_products,write_inventory",
+      expiresAt: "2026-12-22T08:00:00.000Z",
+      refreshToken: "shprt_refresh",
+      refreshTokenExpiresAt: "2027-03-22T07:00:00.000Z",
+    };
   },
   async validWebhook(rawBody, req) {
     return validHmac(Buffer.from(rawBody), req.headers["x-shopify-hmac-sha256"] as string, SECRET);
@@ -220,6 +226,9 @@ test("flow 1 a store's first visit exchanges the session token and records the i
     shop: SHOP,
     accessToken: "shpat_offline",
     scopes: "read_products,write_inventory",
+    expiresAt: "2026-12-22T08:00:00.000Z",
+    refreshToken: "shprt_refresh",
+    refreshTokenExpiresAt: "2027-03-22T07:00:00.000Z",
   });
 
   // Next visit: the backend knows the store, so no new exchange.
@@ -228,6 +237,14 @@ test("flow 1 a store's first visit exchanges the session token and records the i
   answers[`GET ${store}`] = [{ status: 200, body: { status: "ACTIVE" } }];
   await fetch(`${appUrl}/api/connection`, { headers: { authorization: "Bearer good-session-token" } });
   assert.deepEqual(exchanges, []);
+
+  // A store whose token can't be renewed (an old non-expiring one) gets a fresh expiring token.
+  answers[`GET ${store}`] = [
+    { status: 200, body: { status: "ACTIVE", needsToken: true } },
+    { status: 200, body: { status: "ACTIVE", needsToken: false } },
+  ];
+  await fetch(`${appUrl}/api/connection`, { headers: { authorization: "Bearer good-session-token" } });
+  assert.deepEqual(exchanges, [`${SHOP}:good-session-token`]);
 });
 
 test("the screen's calls go to the store's backend endpoints", async () => {

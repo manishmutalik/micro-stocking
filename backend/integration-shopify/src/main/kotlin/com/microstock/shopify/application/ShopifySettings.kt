@@ -47,6 +47,8 @@ data class ShopifyConnectionView(
     val shopName: String?,
     val linkedAt: Instant?,
     val uninstalledAt: Instant?,
+    /** The app must fetch a new access token from Shopify the next time the store opens it (ADR 0018). */
+    val needsToken: Boolean,
     val variantCount: Int,
     val mappedCount: Int,
     val deliveryOptions: DeliveryOptionsView?,
@@ -296,6 +298,7 @@ class ShopifySettings(
             shopName = shop?.shopName,
             linkedAt = shop?.linkedAt,
             uninstalledAt = shop?.uninstalledAt,
+            needsToken = needsToken(shop),
             variantCount = variants.size,
             mappedCount = variants.count { it.skuId != null },
             deliveryOptions = shop?.let { s -> cityId?.let { deliveryOptions(s, it) } },
@@ -305,6 +308,8 @@ class ShopifySettings(
             activity = shop?.let { s -> sync.recentLog(s.id, errorsOnly = false, limit = LOG_LINES).map(::logView) } ?: emptyList(),
         )
     }
+
+    private fun needsToken(shop: ShopRow?): Boolean = shop != null && accessor.needsToken(shop)
 
     private fun deliveryOptions(
         shop: ShopRow,

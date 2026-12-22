@@ -28,6 +28,8 @@ import org.springframework.context.annotation.Configuration
  */
 @ConfigurationProperties("microstock.shopify")
 data class ShopifyProperties(
+    /** The app's Client ID from the Dev Dashboard (not secret); needed with [apiSecret] to renew tokens. */
+    val apiKey: String = "",
     val apiSecret: String = "",
     val appSecret: String = "",
     val appUrl: String = "http://localhost:3003",
