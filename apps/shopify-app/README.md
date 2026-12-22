@@ -44,7 +44,7 @@ store to its order and uninstall webhooks itself once the store is linked.
    Shopify Partner / developer account (separate from a store account).
 2. **Dev store:** Stores → Create store → type **Dev**, plan **Advanced** (third-party calculated
    shipping, which our checkout rates need). Dev stores are password protected and take test orders only.
-3. **App:** Apps → Create app → Start from Dev Dashboard, name it "Micro Stockist same-day delivery".
+3. **App:** Apps → Create app → Start from Dev Dashboard, name it "Micro Stockist".
 4. **Version** (Versions page), then **Release**:
    - App URL: this service's https address (e.g. `https://micro-stockist-shopify-npqr.onrender.com`),
      embedded in Shopify admin.
