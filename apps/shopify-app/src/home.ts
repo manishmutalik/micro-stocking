@@ -37,6 +37,10 @@ export function homePage(apiKey: string): string {
 <s-page heading="Micro Stockist">
   <s-banner id="message" class="hidden"></s-banner>
 
+  <s-section id="loading" heading="Loading">
+    <s-paragraph>Getting your Micro Stockist connection… The first visit after a quiet spell can take up to two minutes while our servers wake up.</s-paragraph>
+  </s-section>
+
   <s-section id="connect" class="hidden" heading="Connect your brand">
     <s-paragraph>Open the Micro Stockist brand portal, go to <b>Shopify</b> and press <b>Make a connection code</b>. Paste the code here.</s-paragraph>
     <div class="row">
@@ -92,13 +96,23 @@ const $ = (id) => document.getElementById(id);
 const rupees = (paise) => (paise == null ? "" : String(Math.round(paise / 100)));
 const paise = (value) => (value === "" || value == null ? null : Math.round(Number(value) * 100));
 
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Our servers sleep when idle and answer 502-504 while waking, so those are retried for about two minutes.
 async function api(method, path, body) {
-  const token = await shopify.idToken();
-  const response = await fetch("/api/" + path, {
-    method,
-    headers: { Authorization: "Bearer " + token, ...(body ? { "Content-Type": "application/json" } : {}) },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  let response;
+  for (let attempt = 0; ; attempt++) {
+    const token = await shopify.idToken();
+    response = await fetch("/api/" + path, {
+      method,
+      headers: { Authorization: "Bearer " + token, ...(body ? { "Content-Type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    }).catch(() => null);
+    const waking = !response || [502, 503, 504].includes(response.status);
+    if (!waking) break;
+    if (attempt >= 12) throw new Error("Micro Stockist isn't answering right now. Please reload in a few minutes.");
+    await pause(10000);
+  }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.message || "Something went wrong. Please try again.");
   return data;
@@ -119,6 +133,7 @@ function cell(row, text) {
 }
 
 function render(view) {
+  $("loading").classList.add("hidden");
   const linked = view.status === "ACTIVE";
   $("connect").classList.toggle("hidden", linked);
   $("connected").classList.toggle("hidden", !linked);
@@ -264,5 +279,8 @@ $("saveDelivery").addEventListener("click", async () => {
   } catch (e) { say(e.message, "critical"); }
 });
 
-load().catch((e) => say(e.message, "critical"));
+load().catch((e) => {
+  $("loading").classList.add("hidden");
+  say(e.message, "critical");
+});
 `;
