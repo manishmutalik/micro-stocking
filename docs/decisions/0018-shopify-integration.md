@@ -53,8 +53,10 @@ buildable and testable without real Shopify credentials.
 
 ## Consequences
 
-- To go live: a Shopify Partner account, the app created there, protected customer data access
-  approved, `shopify app deploy` of `shopify.app.toml`, and the variables in `docs/hosting-render.md`.
+- To go live: a Shopify developer account, the app created in the Dev Dashboard, protected customer
+  data access, and the variables in `docs/hosting-render.md` (steps in `apps/shopify-app/README.md`).
+  After linking, the backend subscribes the store to its order and uninstall webhooks itself, so no
+  configuration deploy with Shopify's CLI is needed.
 - Areas need their PIN codes filled in before checkout shows our delivery options there. The seed
   gives Baner 411045; ops can set others through `PATCH /api/v1/areas/{id}` (no console field yet).
 - Customers of imported orders also get the network's WhatsApp/SMS order messages in the brand's name

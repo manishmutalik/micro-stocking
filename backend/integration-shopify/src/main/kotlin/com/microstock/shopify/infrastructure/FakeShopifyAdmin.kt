@@ -120,6 +120,15 @@ class FakeShopifyAdmin(
         call(access, "fulfillmentEventCreate", mapOf("fulfillmentId" to fulfilmentGid, "status" to status))
     }
 
+    override fun ensureWebhooks(
+        access: ShopAccess,
+        uri: String,
+        topics: List<String>,
+    ): List<String> {
+        call(access, "webhookSubscriptionCreate", mapOf("uri" to uri, "topics" to topics))
+        return topics
+    }
+
     override fun registerCarrierService(
         access: ShopAccess,
         name: String,

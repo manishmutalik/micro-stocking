@@ -37,11 +37,26 @@ pnpm --filter @microstock/shopify-app test
 
 ## Connecting a real store
 
-1. Create the app in a Shopify Partner account and note its client ID and secret.
-2. Put the client ID in `shopify.app.toml`, the real address in `application_url`, then run
-   `shopify app deploy` (Shopify CLI) to push scopes and webhook subscriptions.
-3. Set the four Shopify variables on the Render service and the backend.
-4. Ask Shopify for protected customer data access (orders contain names and addresses) in the
-   Partner dashboard; order webhooks are not delivered without it.
-5. The backend still uses a fake Shopify until `MICROSTOCK_SHOPIFY_ADMIN=http` is set on it.
-6. Install on a development store, then link it from the brand portal's Shopify page.
+Checked against Shopify's docs on 2026-12-22. No Shopify CLI needed: the backend subscribes the
+store to its order and uninstall webhooks itself once the store is linked.
+
+1. **Dev Dashboard** ([dev.shopify.com/dashboard](https://dev.shopify.com/dashboard)): sign up for a
+   Shopify Partner / developer account (separate from a store account).
+2. **Dev store:** Stores → Create store → type **Dev**, plan **Advanced** (third-party calculated
+   shipping, which our checkout rates need). Dev stores are password protected and take test orders only.
+3. **App:** Apps → Create app → Start from Dev Dashboard, name it "Micro Stockist".
+4. **Version** (Versions page), then **Release**:
+   - App URL: this service's https address (e.g. `https://micro-stockist-shopify-npqr.onrender.com`),
+     embedded in Shopify admin.
+   - Scopes: the list in `shopify.app.toml` (`read_products,read_inventory,write_inventory,read_locations,write_locations,read_orders,read_merchant_managed_fulfillment_orders,write_merchant_managed_fulfillment_orders,write_shipping`).
+   - Webhooks API version: `2026-10`. Compliance webhooks (customer data request, customer redact,
+     shop redact): `{app URL}/webhooks`.
+5. **Protected customer data:** app → Settings → Access requests → Protected customer data →
+   Manage → name, address, phone → Request access (granted at once for development).
+6. **Secrets:** app → Settings → copy Client ID and Client secret. Set `SHOPIFY_API_KEY` (client ID)
+   and `SHOPIFY_API_SECRET` on this service, `SHOPIFY_API_SECRET` and `SHOPIFY_APP_URL` on the API,
+   then `MICROSTOCK_SHOPIFY_ADMIN=http` on the API.
+7. **Install:** app → Installs → Install app → pick the dev store. Open the app in the store's admin,
+   make a connection code on the brand portal's Shopify page and paste it.
+
+`shopify.app.toml` holds the same settings for anyone who prefers `shopify app deploy`.

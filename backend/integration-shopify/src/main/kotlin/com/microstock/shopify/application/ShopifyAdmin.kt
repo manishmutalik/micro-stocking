@@ -93,6 +93,17 @@ interface ShopifyAdmin {
         status: String,
     )
 
+    /**
+     * Makes sure the store sends these webhook topics (Shopify's enum names, e.g. `ORDERS_CREATE`) to
+     * [uri], adding only the missing ones. Shop-level subscriptions, so the app can be set up from
+     * Shopify's Dev Dashboard without deploying an app configuration file.
+     */
+    fun ensureWebhooks(
+        access: ShopAccess,
+        uri: String,
+        topics: List<String>,
+    ): List<String>
+
     /** Registers the app's delivery-rate callback (flow 6) and returns the carrier service's ID. */
     fun registerCarrierService(
         access: ShopAccess,

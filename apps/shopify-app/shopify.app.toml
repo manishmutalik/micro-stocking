@@ -1,7 +1,7 @@
 # Shopify app configuration (Module 9). Push it with `shopify app deploy` once the app exists in the
 # Partner dashboard: fill in client_id and replace the example address with the app's real one.
 client_id = "REPLACE_WITH_CLIENT_ID"
-name = "Micro Stockist same-day delivery"
+name = "Micro Stockist"
 application_url = "https://micro-stockist-shopify-npqr.onrender.com"
 embedded = true
 

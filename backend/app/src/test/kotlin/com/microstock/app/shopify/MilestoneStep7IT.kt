@@ -80,8 +80,13 @@ class MilestoneStep7IT : DispatchTestSupport() {
         assertThat(variants["variants"].count { !it["skuId"].isNull }).isEqualTo(activeSkus)
         assertThat(variants["variants"].single { it["skuId"].isNull }["productTitle"].asString()).isEqualTo("Gift wrap")
 
-        // The delivery-rate callback is registered on the store.
+        // The store is set up: order and uninstall webhooks to the app, and the delivery-rate callback.
         runner.runDue()
+        val webhooks = fakeShopify.calls.single { it.operation == "webhookSubscriptionCreate" && it.shopDomain == shop }
+        assertThat(webhooks.detail["uri"]).isEqualTo("https://shopify-app.example/webhooks")
+        assertThat(
+            webhooks.detail["topics"] as List<*>,
+        ).containsExactly("APP_UNINSTALLED", "ORDERS_CREATE", "ORDERS_PAID", "ORDERS_CANCELLED")
         assertThat(fakeShopify.calls.filter { it.operation == "carrierServiceCreate" && it.shopDomain == shop })
             .singleElement()
             .extracting { it.detail["callbackUrl"] }

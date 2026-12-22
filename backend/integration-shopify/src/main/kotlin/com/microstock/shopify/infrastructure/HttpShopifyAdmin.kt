@@ -146,6 +146,28 @@ class HttpShopifyAdmin(
         )
     }
 
+    override fun ensureWebhooks(
+        access: ShopAccess,
+        uri: String,
+        topics: List<String>,
+    ): List<String> {
+        val existing =
+            query(access, "{ webhookSubscriptions(first: 100) { nodes { topic uri } } }", emptyMap())["webhookSubscriptions"]["nodes"]
+                .filter { it["uri"].asString() == uri }
+                .map { it["topic"].asString() }
+                .toSet()
+        val missing = topics.filterNot { it in existing }
+        missing.forEach { topic ->
+            mutation(
+                access,
+                WEBHOOK_CREATE,
+                mapOf("topic" to topic, "webhookSubscription" to mapOf("uri" to uri)),
+                "webhookSubscriptionCreate",
+            )
+        }
+        return missing
+    }
+
     override fun registerCarrierService(
         access: ShopAccess,
         name: String,
@@ -277,6 +299,15 @@ class HttpShopifyAdmin(
             """
             mutation Event(${'$'}event: FulfillmentEventInput!) {
               fulfillmentEventCreate(fulfillmentEvent: ${'$'}event) { fulfillmentEvent { id status } userErrors { field message } }
+            }
+            """.trimIndent()
+
+        val WEBHOOK_CREATE =
+            """
+            mutation WebhookCreate(${'$'}topic: WebhookSubscriptionTopic!, ${'$'}webhookSubscription: WebhookSubscriptionInput!) {
+              webhookSubscriptionCreate(topic: ${'$'}topic, webhookSubscription: ${'$'}webhookSubscription) {
+                webhookSubscription { id } userErrors { field message }
+              }
             }
             """.trimIndent()
 
