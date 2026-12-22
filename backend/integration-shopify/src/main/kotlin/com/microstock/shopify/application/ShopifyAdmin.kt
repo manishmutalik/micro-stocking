@@ -41,6 +41,14 @@ data class TrackingInfo(
     val url: String,
 )
 
+/** A renewed access token; Shopify also hands back a new refresh token, and the old one stops working. */
+data class RenewedToken(
+    val accessToken: String,
+    val expiresInSeconds: Long,
+    val refreshToken: String,
+    val refreshExpiresInSeconds: Long?,
+)
+
 /** A failed call to Shopify; [retryable] is false when trying again can't help (e.g. the app was removed). */
 class ShopifyCallFailed(
     message: String,
@@ -50,6 +58,12 @@ class ShopifyCallFailed(
 
 /** Calls to a store's Admin API. Every method may throw [ShopifyCallFailed]. */
 interface ShopifyAdmin {
+    /** Swaps [refreshToken] for a new access token (expiring offline tokens, ADR 0018). */
+    fun renewToken(
+        shopDomain: String,
+        refreshToken: String,
+    ): RenewedToken
+
     /** The store's display name. */
     fun shopName(access: ShopAccess): String
 

@@ -6,6 +6,7 @@ package com.microstock.shopify.infrastructure
 import com.microstock.catalogue.api.CatalogueApi
 import com.microstock.shopify.application.RemoteLocation
 import com.microstock.shopify.application.RemoteVariant
+import com.microstock.shopify.application.RenewedToken
 import com.microstock.shopify.application.ShopAccess
 import com.microstock.shopify.application.ShopifyAdmin
 import com.microstock.shopify.application.ShopifyCallFailed
@@ -61,6 +62,15 @@ class FakeShopifyAdmin(
     fun reset() {
         calls.clear()
         failures.set(0)
+    }
+
+    override fun renewToken(
+        shopDomain: String,
+        refreshToken: String,
+    ): RenewedToken {
+        val n = ids.getAndIncrement()
+        call(ShopAccess(shopDomain, refreshToken), "renewToken")
+        return RenewedToken("fake-access-$n", HOUR_SECONDS, "fake-refresh-$n", NINETY_DAYS_SECONDS)
     }
 
     override fun shopName(access: ShopAccess): String {
@@ -183,5 +193,7 @@ class FakeShopifyAdmin(
         const val VARIANT_BASE = 44_000_000_001L
         const val GIFT_WRAP_ID = 44_000_000_999L
         const val GIFT_WRAP_PAISE = 4_900L
+        const val HOUR_SECONDS = 3_600L
+        const val NINETY_DAYS_SECONDS = 7_776_000L
     }
 }

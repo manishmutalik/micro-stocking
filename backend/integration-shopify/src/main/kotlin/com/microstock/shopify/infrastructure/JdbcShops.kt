@@ -41,6 +41,18 @@ data class ShopRow(
     val installedAt: Instant,
     val linkedAt: Instant?,
     val uninstalledAt: Instant?,
+    /** When the access token stops working (null = an old non-expiring token). */
+    val tokenExpiresAt: Instant? = null,
+    val refreshToken: EncryptedDocument? = null,
+    val refreshExpiresAt: Instant? = null,
+)
+
+/** A store's access token and the refresh token that renews it, encrypted. */
+data class StoredToken(
+    val token: EncryptedDocument,
+    val expiresAt: Instant?,
+    val refreshToken: EncryptedDocument?,
+    val refreshExpiresAt: Instant?,
 )
 
 /** A connection code. */
@@ -125,7 +137,7 @@ class JdbcShops(
     /** Records an install (or a reinstall, which replaces the token and keeps the shop's settings). */
     fun saveInstall(
         domain: String,
-        token: EncryptedDocument,
+        token: StoredToken,
         scopes: String,
         status: ShopStatus,
     ): UUID {
@@ -141,12 +153,39 @@ class JdbcShops(
             ).param("id", UUID.randomUUID())
             .param("domain", domain)
             .param("status", status.name)
-            .param("ct", token.ciphertext)
-            .param("iv", token.iv)
-            .param("kv", token.keyVersion)
+            .param("ct", token.token.ciphertext)
+            .param("iv", token.token.iv)
+            .param("kv", token.token.keyVersion)
             .param("scopes", scopes)
             .update()
-        return requireNotNull(findByDomain(domain)).id
+        val id = requireNotNull(findByDomain(domain)).id
+        saveToken(id, token)
+        return id
+    }
+
+    /** Stores a renewed access token (and the new refresh token: Shopify rotates it on every renewal). */
+    fun saveToken(
+        id: UUID,
+        token: StoredToken,
+    ) {
+        jdbc
+            .sql(
+                """
+                UPDATE shopify_shops SET token_ciphertext = :ct, token_iv = :iv, token_key_version = :kv,
+                    token_expires_at = :expires, refresh_ciphertext = :rct, refresh_iv = :riv, refresh_key_version = :rkv,
+                    refresh_expires_at = :rexpires, updated_at = now()
+                WHERE id = :id
+                """.trimIndent(),
+            ).param("id", id)
+            .param("ct", token.token.ciphertext)
+            .param("iv", token.token.iv)
+            .param("kv", token.token.keyVersion)
+            .param("expires", token.expiresAt?.let(Timestamp::from))
+            .param("rct", token.refreshToken?.ciphertext)
+            .param("riv", token.refreshToken?.iv)
+            .param("rkv", token.refreshToken?.keyVersion)
+            .param("rexpires", token.refreshExpiresAt?.let(Timestamp::from))
+            .update()
     }
 
     /** Ties a shop to a brand and makes it active. */
@@ -183,7 +222,8 @@ class JdbcShops(
             .sql(
                 """
                 UPDATE shopify_shops SET status = 'INACTIVE', token_ciphertext = NULL, token_iv = NULL, token_key_version = NULL,
-                    carrier_service_id = NULL, uninstalled_at = now(), updated_at = now() WHERE id = :id
+                    token_expires_at = NULL, refresh_ciphertext = NULL, refresh_iv = NULL, refresh_key_version = NULL,
+                    refresh_expires_at = NULL, carrier_service_id = NULL, uninstalled_at = now(), updated_at = now() WHERE id = :id
                 """.trimIndent(),
             ).param("id", id)
             .update()
@@ -449,6 +489,12 @@ class JdbcShops(
             installedAt = rs.getTimestamp("installed_at").toInstant(),
             linkedAt = rs.getTimestamp("linked_at")?.toInstant(),
             uninstalledAt = rs.getTimestamp("uninstalled_at")?.toInstant(),
+            tokenExpiresAt = rs.getTimestamp("token_expires_at")?.toInstant(),
+            refreshToken =
+                rs.getBytes("refresh_ciphertext")?.let {
+                    EncryptedDocument(it, rs.getBytes("refresh_iv"), rs.getString("refresh_key_version"))
+                },
+            refreshExpiresAt = rs.getTimestamp("refresh_expires_at")?.toInstant(),
         )
     }
 }

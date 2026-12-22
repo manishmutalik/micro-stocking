@@ -38,10 +38,11 @@ class HttpError extends Error {
 /** Creates the app's HTTP server. */
 export function createShopifyApp(deps: AppDeps): Server {
   const log = deps.log ?? ((m: string) => console.log(m));
+  const withLog: AppDeps = { ...deps, log };
   return createServer((req, res) => {
-    route(deps, req, res).catch((error: unknown) => {
+    route(withLog, req, res).catch((error: unknown) => {
       const status = error instanceof HttpError ? error.status : 500;
-      if (status === 500) log(`shopify-app error on ${req.method} ${req.url}: ${String(error)}`);
+      log(`shopify-app ${status} on ${req.method} ${req.url?.split("?")[0]}: ${String(error)}`);
       if (!res.headersSent) {
         json(res, status, {
           code: status === 401 ? "UNAUTHENTICATED" : "ERROR",
@@ -131,6 +132,7 @@ async function api(deps: AppDeps, req: IncomingMessage, res: ServerResponse, pat
   const handler = routes[`${req.method} ${path}`];
   if (!handler) throw new HttpError(404, "Not found");
   const answer = await handler();
+  deps.log?.(`shopify-app ${req.method} /api/${path} for ${shop}: backend ${answer.status}`);
   json(res, answer.status, answer.body);
 }
 
@@ -139,10 +141,19 @@ async function api(deps: AppDeps, req: IncomingMessage, res: ServerResponse, pat
 async function connection(deps: AppDeps, shop: string, sessionToken: string) {
   const store = `shops/${encodeURIComponent(shop)}`;
   const first = await deps.backend.call("GET", store);
-  const status = (first.body as { status?: string } | null)?.status;
-  if (first.status !== 404 && status !== "INACTIVE") return first;
-  const { accessToken, scope } = await deps.shopify.offlineToken(shop, sessionToken);
-  const installed = await deps.backend.call("POST", "installs", { shop, accessToken, scopes: scope });
+  const known = first.body as { status?: string; needsToken?: boolean } | null;
+  // needsToken: the backend's token can't be renewed (an old non-expiring one, or its refresh token ran out).
+  if (first.status !== 404 && known?.status !== "INACTIVE" && !known?.needsToken) return first;
+  const token = await deps.shopify.offlineToken(shop, sessionToken);
+  deps.log?.(`shopify-app new token for ${shop} (scopes: ${token.scope})`);
+  const installed = await deps.backend.call("POST", "installs", {
+    shop,
+    accessToken: token.accessToken,
+    scopes: token.scope,
+    expiresAt: token.expiresAt,
+    refreshToken: token.refreshToken,
+    refreshTokenExpiresAt: token.refreshTokenExpiresAt,
+  });
   if (installed.status >= 300) return installed;
   return deps.backend.call("GET", store);
 }

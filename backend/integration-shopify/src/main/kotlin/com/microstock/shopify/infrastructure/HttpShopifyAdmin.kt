@@ -6,6 +6,7 @@ package com.microstock.shopify.infrastructure
 import com.microstock.shopify.ShopifyProperties
 import com.microstock.shopify.application.RemoteLocation
 import com.microstock.shopify.application.RemoteVariant
+import com.microstock.shopify.application.RenewedToken
 import com.microstock.shopify.application.ShopAccess
 import com.microstock.shopify.application.ShopifyAdmin
 import com.microstock.shopify.application.ShopifyCallFailed
@@ -32,6 +33,41 @@ class HttpShopifyAdmin(
     private val objectMapper: ObjectMapper,
 ) : ShopifyAdmin {
     private val http: HttpClient = HttpClient.newBuilder().connectTimeout(TIMEOUT).build()
+
+    override fun renewToken(
+        shopDomain: String,
+        refreshToken: String,
+    ): RenewedToken {
+        if (properties.apiKey.isBlank() || properties.apiSecret.isBlank()) {
+            throw ShopifyCallFailed("SHOPIFY_API_KEY and SHOPIFY_API_SECRET must be set to renew tokens", retryable = false)
+        }
+        val body =
+            objectMapper.writeValueAsString(
+                mapOf(
+                    "client_id" to properties.apiKey,
+                    "client_secret" to properties.apiSecret,
+                    "grant_type" to "refresh_token",
+                    "refresh_token" to refreshToken,
+                ),
+            )
+        val response = send(URI.create("https://$shopDomain/admin/oauth/access_token"), body, emptyMap())
+        when (response.statusCode()) {
+            in OK_RANGE -> Unit
+            // A used, revoked or expired refresh token: only a new token from the app helps.
+            in CLIENT_ERRORS -> throw ShopifyCallFailed(
+                "Shopify refused to renew the token (HTTP ${response.statusCode()})",
+                retryable = false,
+            )
+            else -> throw ShopifyCallFailed("Shopify answered HTTP ${response.statusCode()} to a token renewal")
+        }
+        val json = objectMapper.readTree(response.body())
+        return RenewedToken(
+            accessToken = json["access_token"].asString(),
+            expiresInSeconds = json["expires_in"].asLong(),
+            refreshToken = json["refresh_token"].asString(),
+            refreshExpiresInSeconds = json["refresh_token_expires_in"]?.takeUnless { it.isNull }?.asLong(),
+        )
+    }
 
     override fun shopName(access: ShopAccess): String = query(access, "{ shop { name } }", emptyMap())["shop"]["name"].asString()
 
@@ -209,20 +245,12 @@ class HttpShopifyAdmin(
         variables: Map<String, Any?>,
     ): JsonNode {
         val body = objectMapper.writeValueAsString(mapOf("query" to document, "variables" to variables))
-        val request =
-            HttpRequest
-                .newBuilder(URI.create("https://${access.shopDomain}/admin/api/${properties.apiVersion}/graphql.json"))
-                .timeout(TIMEOUT)
-                .header("Content-Type", "application/json")
-                .header("X-Shopify-Access-Token", access.accessToken)
-                .POST(HttpRequest.BodyPublishers.ofString(body))
-                .build()
         val response =
-            try {
-                http.send(request, HttpResponse.BodyHandlers.ofString())
-            } catch (e: IOException) {
-                throw ShopifyCallFailed("Shopify could not be reached: ${e.message}", cause = e)
-            }
+            send(
+                URI.create("https://${access.shopDomain}/admin/api/${properties.apiVersion}/graphql.json"),
+                body,
+                mapOf("X-Shopify-Access-Token" to access.accessToken),
+            )
         when (response.statusCode()) {
             in OK_RANGE -> Unit
             // The app was removed, the token revoked or the store closed: trying again can't help.
@@ -238,11 +266,33 @@ class HttpShopifyAdmin(
         return json["data"]
     }
 
+    private fun send(
+        uri: URI,
+        body: String,
+        headers: Map<String, String>,
+    ): HttpResponse<String> {
+        val request =
+            HttpRequest
+                .newBuilder(uri)
+                .timeout(TIMEOUT)
+                .header("Content-Type", "application/json")
+                .header("Accept", "application/json")
+                .apply { headers.forEach { (name, value) -> header(name, value) } }
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build()
+        return try {
+            http.send(request, HttpResponse.BodyHandlers.ofString())
+        } catch (e: IOException) {
+            throw ShopifyCallFailed("Shopify could not be reached: ${e.message}", cause = e)
+        }
+    }
+
     private fun JsonNode.text(field: String): String? = this[field]?.takeUnless { it.isNull }?.asString()?.ifBlank { null }
 
     private companion object {
         val TIMEOUT: Duration = Duration.ofSeconds(20)
         val OK_RANGE = 200..299
+        val CLIENT_ERRORS = 400..499
         const val UNAUTHORIZED = 401
         const val PAYMENT_REQUIRED = 402
         const val FORBIDDEN = 403

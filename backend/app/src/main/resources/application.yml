@@ -98,6 +98,8 @@ microstock:
   shopify:
     # SHP-01: Shopify signs every webhook and rate request with the Shopify app's client secret.
     # Empty = every webhook is refused.
+    # The app's Client ID (not secret): with api-secret it renews the expiring access tokens.
+    api-key: ${SHOPIFY_API_KEY:}
     api-secret: ${SHOPIFY_API_SECRET:}
     # Shared with apps/shopify-app, which sends it on every call to /api/v1/shopify/app/...
     # Empty = the Shopify app can't reach the backend.

@@ -25,7 +25,8 @@ Render may add a suffix to a service's URL, so these are set by hand (marked `sy
 - stockist app: `EXPO_PUBLIC_BACKEND_URL` = the API's URL (build time, so redeploy after setting it)
 - shopify: `BACKEND_URL` = the API's URL; `SHOPIFY_APP_URL` = its own URL. `SHOPIFY_API_KEY` and
   `SHOPIFY_API_SECRET` come from the Shopify Partner dashboard once the app is created
-- `micro-stockist-api`: `SHOPIFY_API_SECRET` (same client secret), `SHOPIFY_APP_URL` (the shopify
+- `micro-stockist-api`: `SHOPIFY_API_KEY` and `SHOPIFY_API_SECRET` (same client ID and secret, used to
+  renew Shopify's expiring tokens), `SHOPIFY_APP_URL` (the shopify
   service's URL) and `SHOPIFY_INSTALL_URL` (the app's install link). `MICROSTOCK_SHOPIFY_APP_SECRET`
   is generated and shared with the shopify service automatically
 
