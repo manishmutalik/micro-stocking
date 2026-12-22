@@ -1,6 +1,6 @@
 /**
  * Home ("Today at a glance", K1 layout): orders to pack, the next pickup, deliveries waiting to be
- * received, the stock count, availability, and whether everything has uploaded. Shows the phone's saved
+ * received, the stock count, availability, earnings, and whether everything has uploaded. Shows the phone's saved
  * copy at once and refreshes it when online.
  *
  * Feature: home. App: Stockist app. Rules: STK-01 (works offline), STK-02 (large buttons, few words).
@@ -12,6 +12,7 @@ import { api } from "../apply/session";
 import { BigButton, Card, Pill, text } from "../apply/ui";
 import { loadDispatch, timeOf } from "../dispatch/load";
 import type { DispatchStrings } from "../dispatch/strings";
+import type { EarningsStrings } from "../earnings/strings";
 import type { StockStrings } from "../stock/strings";
 import {
   cache,
@@ -24,20 +25,21 @@ import {
 import type { Sync } from "../sync/useSync";
 
 /** Screens that open from home. */
-export type HomeTarget = "pack" | "handover" | "receive" | "count" | "availability";
+export type HomeTarget = "pack" | "handover" | "receive" | "count" | "availability" | "earnings";
 
 /** Props for {@link HomeScreen}. */
 export interface HomeScreenProps {
   readonly session: StockistSession;
   readonly t: StockStrings;
   readonly d: DispatchStrings;
+  readonly e: EarningsStrings;
   readonly sync: Sync;
   readonly onOpen: (screen: HomeTarget) => void;
   readonly onSignOut: () => void;
 }
 
 /** The home screen. */
-export function HomeScreen({ session, t, d, sync, onOpen, onSignOut }: HomeScreenProps) {
+export function HomeScreen({ session, t, d, e, sync, onOpen, onSignOut }: HomeScreenProps) {
   const [notes, setNotes] = useState<Note[]>([]);
   const [toPack, setToPack] = useState<PackOrder[]>([]);
   const [pickup, setPickup] = useState<Pickup>();
@@ -98,6 +100,13 @@ export function HomeScreen({ session, t, d, sync, onOpen, onSignOut }: HomeScree
         title={d.availability}
         detail={d.availabilityTitle}
         onPress={() => onOpen("availability")}
+        highlight={false}
+      />
+      <Tile
+        icon="💰"
+        title={e.earnings}
+        detail={e.tile}
+        onPress={() => onOpen("earnings")}
         highlight={false}
       />
 

@@ -1,5 +1,5 @@
 /**
- * Opens the browser's print dialog for the carton labels.
+ * Opens the browser's print dialog, for carton labels and statements.
  *
  * Feature: stock. App: Brand portal.
  */
@@ -8,10 +8,10 @@
 import { Button } from "@microstock/ui";
 
 /** The print button (hidden on paper). */
-export function PrintButton() {
+export function PrintButton({ label = "Print labels" }: { readonly label?: string }) {
   return (
     <Button className="print:hidden" onClick={() => window.print()}>
-      Print labels
+      {label}
     </Button>
   );
 }

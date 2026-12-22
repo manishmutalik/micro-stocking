@@ -14,9 +14,10 @@ const sections = [
   { href: "/dispatch", label: "Dispatch" },
   { href: "/approvals", label: "Approvals" },
   { href: "/messages", label: "Messages" },
+  { href: "/finance", label: "Finance" },
 ] as const;
 
-/** Section links (only those built so far; map, stock, finance and settings come later). */
+/** Section links (only those built so far; map, stock and settings come later). */
 export function SidebarNav() {
   const path = usePathname();
   return (

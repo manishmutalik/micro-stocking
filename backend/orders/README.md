@@ -10,7 +10,7 @@ ADR 0016), and dispatch and delivery events move the order through `ASSIGNED`, `
 its delivery fee (`POST /api/v1/orders/{id}/cancel`, `/refund-delivery-fee`, reason required, OPS-01).
 Issues that need a person go to the exceptions inbox. Same-day orders close
 `dispatch.planLeadMinutes` before the window starts (DSP-04). Fulfil-plan orders from Shopify arrive
-in step 7.
+in step 7. Step 8: `OrderBillingFacade` tells payments what each delivered order is worth.
 
 ## Data
 

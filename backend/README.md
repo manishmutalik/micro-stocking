@@ -10,7 +10,7 @@ Kotlin + Spring Boot modular monolith (decision [0001](../docs/decisions/0001-mo
 | [`catalogue`](catalogue/README.md) | 2: brands and products | Built (step 2) |
 | [`inventory`](inventory/README.md) | 3: stock ledger | Built (step 3) |
 | [`orders`](orders/README.md) | 4: orders and checkout | Built (step 4) |
-| [`payments`](payments/README.md) | 7: payments | Collection and refunds (step 4); billing and payouts in step 8 |
+| [`payments`](payments/README.md) | 7: payments | Built (steps 4 and 8), demo gateways |
 | [`dispatch`](dispatch/README.md) | 5: routing and dispatch | Built (step 5) |
 | [`delivery`](delivery/README.md) | 6: delivery (carrier adapters) | Built (step 5) |
 | [`notifications`](notifications/README.md) | 8: notifications | Built (step 6) |

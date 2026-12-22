@@ -97,6 +97,7 @@ data class BrandBillingView(
     val nextPlan: BrandPlan?,
     val nextPlanFrom: LocalDate?,
     val networkCollects: Boolean,
+    val bankAccountLast4: String?,
     val current: StatementView,
     val statements: List<StatementView>,
 )
@@ -155,6 +156,7 @@ class BrandBillingQueries(
             nextPlan = next?.let { BrandPlan.valueOf(it.plan) },
             nextPlanFrom = next?.startsOn,
             networkCollects = charges.networkCollects(brand, today),
+            bankAccountLast4 = brand.bankAccountLast4,
             current = runningWeek(brand, today),
             statements = billing.statementsOf(brandId).map { it.view(brand.displayName) },
         )

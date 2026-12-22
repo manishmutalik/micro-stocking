@@ -153,7 +153,10 @@ class EarningsService(
             perOrderPaise = rates.perOrder.paise,
             storagePerUnitPaise = rates.storagePerUnitMonth.paise,
             unitsStored = row.unitsStored,
-            lines = row.earnings.lines.map { (line, amount) -> EarningsLineView(line.name, amount.paise) },
+            lines =
+                row.earnings.lines.entries
+                    .sortedBy { it.key }
+                    .map { (line, amount) -> EarningsLineView(line.name, amount.paise) },
             grossPaise = row.earnings.gross.paise,
             tdsBps = rates.tds.value,
             tdsPaise = row.earnings.tds.paise,
