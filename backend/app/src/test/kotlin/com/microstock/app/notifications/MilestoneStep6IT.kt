@@ -181,7 +181,7 @@ class MilestoneStep6IT : DispatchTestSupport() {
     }
 
     @Test
-    fun `statements and payouts (published from build step 8) reach the brand and the stockist`() {
+    fun `statements and payouts reach the brand and the stockist`() {
         publish(
             "payments",
             TestEvent(
@@ -205,7 +205,7 @@ class MilestoneStep6IT : DispatchTestSupport() {
         )
         sendAll()
         assertThat(deliveredTo("+919810000001").single().text).isEqualTo(
-            "Your statement for Dec 2026 is ready: ₹12,500. See it in the brand portal: http://localhost:3001",
+            "Your statement for Dec 2026 is ready: ₹12,500. See it in the brand portal: http://localhost:3001/billing",
         )
         assertThat(deliveredTo(stockistPhone(PunePilotSeed.STOCKIST_1.toString())).single().text).contains("₹4,200")
     }

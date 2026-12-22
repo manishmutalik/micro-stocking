@@ -3,7 +3,9 @@
 package com.microstock.payments
 
 import com.microstock.payments.application.DemoPaymentGateway
+import com.microstock.payments.application.DemoPayoutGateway
 import com.microstock.payments.application.PaymentGateway
+import com.microstock.payments.application.PayoutGateway
 import com.microstock.shared.api.modules.ModuleMigrations
 import com.microstock.shared.api.web.PublicEndpoints
 import org.springframework.beans.factory.annotation.Value
@@ -28,6 +30,19 @@ class PaymentsModuleConfiguration {
         when (name.lowercase()) {
             "demo" -> DemoPaymentGateway()
             else -> error("Unknown payment gateway '$name'")
+        }
+
+    /**
+     * The gateway that pays brands and stockists, named by `microstock.payments.payout-gateway`. Only
+     * `demo` exists, which moves no money. TODO(go-live): the real payouts account.
+     */
+    @Bean
+    fun payoutGateway(
+        @Value("\${microstock.payments.payout-gateway:demo}") name: String,
+    ): PayoutGateway =
+        when (name.lowercase()) {
+            "demo" -> DemoPayoutGateway()
+            else -> error("Unknown payout gateway '$name'")
         }
 
     /** The demo UPI sheet completes payments without signing in (the payment ID is unguessable). */

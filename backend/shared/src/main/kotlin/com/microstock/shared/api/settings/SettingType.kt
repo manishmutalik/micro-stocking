@@ -27,4 +27,7 @@ enum class SettingType(
 
     /** A daily window, e.g. `18:00-21:00`. */
     TIME_WINDOW("Daily time window HH:mm-HH:mm"),
+
+    /** One of the key's fixed [SettingKey.choices], e.g. `ON` or `OFF` for a switch. */
+    CHOICE("One of the listed choices"),
 }

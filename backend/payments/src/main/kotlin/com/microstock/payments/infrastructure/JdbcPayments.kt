@@ -2,7 +2,9 @@
 
 package com.microstock.payments.infrastructure
 
+import com.microstock.payments.api.Collector
 import com.microstock.payments.api.PaymentStatus
+import com.microstock.payments.api.RefundChargedTo
 import com.microstock.shared.api.ids.BrandId
 import com.microstock.shared.api.ids.CityId
 import com.microstock.shared.api.ids.OrderId
@@ -22,7 +24,7 @@ data class PaymentRow(
     val amount: Money,
     val gateway: String,
     val gatewayRef: String,
-    val collector: String,
+    val collector: Collector,
     val status: PaymentStatus,
     val method: String?,
 )
@@ -47,7 +49,7 @@ class JdbcPayments(
             .param("amount", row.amount.paise)
             .param("gateway", row.gateway)
             .param("ref", row.gatewayRef)
-            .param("collector", row.collector)
+            .param("collector", row.collector.name)
             .param("status", row.status.name)
             .update()
     }
@@ -100,18 +102,20 @@ class JdbcPayments(
         )
 
     /** Records a refund. */
+    @Suppress("LongParameterList")
     fun insertRefund(
         id: UUID,
         payment: PaymentRow,
         amount: Money,
         reason: String,
         gatewayRef: String,
+        chargedTo: RefundChargedTo,
     ) {
         jdbc
             .sql(
                 """
-                INSERT INTO refunds (id, city_id, payment_id, amount_paise, reason, gateway_ref, status)
-                VALUES (:id, :cityId, :payment, :amount, :reason, :ref, 'PROCESSED')
+                INSERT INTO refunds (id, city_id, payment_id, amount_paise, reason, gateway_ref, status, charged_to)
+                VALUES (:id, :cityId, :payment, :amount, :reason, :ref, 'PROCESSED', :chargedTo)
                 """.trimIndent(),
             ).param("id", id)
             .param("cityId", payment.cityId.value)
@@ -119,6 +123,7 @@ class JdbcPayments(
             .param("amount", amount.paise)
             .param("reason", reason)
             .param("ref", gatewayRef)
+            .param("chargedTo", chargedTo.name)
             .update()
     }
 
@@ -131,7 +136,7 @@ class JdbcPayments(
             Money(rs.getLong("amount_paise")),
             rs.getString("gateway"),
             rs.getString("gateway_ref"),
-            rs.getString("collector"),
+            Collector.valueOf(rs.getString("collector")),
             PaymentStatus.valueOf(rs.getString("status")),
             rs.getString("method"),
         )

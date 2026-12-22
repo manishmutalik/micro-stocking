@@ -18,11 +18,13 @@ import com.microstock.inventory.api.ReservedBatch
 import com.microstock.inventory.api.StockPicked
 import com.microstock.inventory.api.StockReleased
 import com.microstock.inventory.api.StockReserved
+import com.microstock.inventory.api.StorageHeld
 import com.microstock.inventory.domain.Allocation
 import com.microstock.inventory.domain.MovementType
 import com.microstock.inventory.domain.PickRules
 import com.microstock.inventory.domain.ReservedLine
 import com.microstock.inventory.domain.ShelfLife
+import com.microstock.inventory.domain.StorageDays
 import com.microstock.inventory.infrastructure.BatchRow
 import com.microstock.inventory.infrastructure.JdbcLedger
 import com.microstock.inventory.infrastructure.JdbcReservations
@@ -47,6 +49,9 @@ import com.microstock.shared.api.settings.SettingsService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 /** Implements [InventoryApi]. */
 @Service
@@ -159,6 +164,32 @@ class ReservationService(
 
     @Transactional(readOnly = true)
     override fun latestCountAccuracyBps(stockistId: StockistId): Int? = counts.latestAccuracyBps(stockistId)
+
+    @Transactional(readOnly = true)
+    override fun countAccuracyBps(
+        stockistId: StockistId,
+        from: Instant,
+        until: Instant,
+    ): Int? = counts.accuracyBps(stockistId, from, until)
+
+    @Transactional(readOnly = true)
+    override fun storageHeld(
+        cityId: CityId,
+        from: LocalDate,
+        until: LocalDate,
+    ): List<StorageHeld> {
+        val days = ChronoUnit.DAYS.between(from, until).toInt()
+        return ledger
+            .dailyChanges(cityId, context.zone(cityId), from, until)
+            .groupBy { it.batchId }
+            .values
+            .map { changes ->
+                val (units, unitDays) = StorageDays.held(changes.associate { it.dayIndex to it.units }, days)
+                StorageHeld(changes.first().brandId, changes.first().stockistId, units, unitDays)
+            }.groupBy { it.brandId to it.stockistId }
+            .map { (key, held) -> StorageHeld(key.first, key.second, held.sumOf { it.unitsAtEnd }, held.sumOf { it.unitDays }) }
+            .filter { it.unitDays > 0 }
+    }
 
     @Transactional(readOnly = true)
     override fun photoAttachable(

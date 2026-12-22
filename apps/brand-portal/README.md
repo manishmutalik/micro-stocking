@@ -3,8 +3,8 @@
 The self-serve web app where brands sign up, manage products and stock, and see orders and statements.
 
 **Status:** phone sign-in and the `onboarding` feature (sign-up, documents, plan choice, verification
-status) are built (step 2), and `stock` (step 3). The catalogue, storefront, orders, billing and team features
-arrive in later steps.
+status) are built (step 2), and `stock` (step 3). `billing` (B6) is step 8. The catalogue,
+storefront, orders and team features arrive in later steps.
 
 **Stack:** Next.js (App Router), TypeScript (strict), Tailwind CSS v4 with the shared tokens,
 generated `@microstock/api-client`, React Hook Form with Zod.
@@ -20,6 +20,7 @@ One folder per feature under `features/`, with its components, hooks and API cal
 | `features/auth/`          | Phone OTP sign-in (brand users sign in like stockists, ADR 0013)  |
 | `features/onboarding/`    | Sign-up wizard (design B2) and verification status                |
 | `features/stock/`         | Stock by batch, send stock with QR carton labels, return requests |
+| `features/billing/`       | Plan, weekly statements, printable statement and invoice (B6)     |
 | `features/shell/`         | Top navigation                                                    |
 | `lib/session.ts`          | Token in an httpOnly cookie; typed backend client                 |
 
@@ -56,6 +57,12 @@ In local development the backend echoes the OTP, and the sign-in form shows it (
 2. `/stock/send`: product, units, units per carton, batch and expiry. "Suggest split" spreads the units
    across stockists; expiry dates under `shelfLife.minMonthsAtReceiving` (3 months) away are refused (INV-02).
 3. `/stock/labels`: one printable QR label per carton for the stockist to scan.
+
+## Billing (step 8)
+
+`/billing` shows the plan, this week so far and every weekly statement; `/billing/{statementId}` is the
+printable statement with its invoice and orders. The wording follows who collects the payments: "Net payout"
+when we do, "To pay" when the brand does.
 
 ## Checks
 

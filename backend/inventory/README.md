@@ -38,7 +38,7 @@ Shelf photos go to `PhotoStorage`; the file-system implementation is used until 
 ## Public Kotlin API (`com.microstock.inventory.api`)
 
 `InventoryApi`: `availability`, `availabilityAtStockist`, `reserve`, `confirm`, `release`,
-`reservationForOrder`, `checkPick`, `pick`. Orders (step 4) and dispatch (step 5) call these in process.
+`reservationForOrder`, `checkPick`, `pick`, `countAccuracyBps`, `storageHeld` (billing, step 8). Orders (step 4) and dispatch (step 5) call these in process.
 
 ## Events
 

@@ -3,7 +3,7 @@
 The internal web app where the operations team runs approvals, dispatch, exceptions, money and settings.
 
 **Status:** sign-in and `approvals` (step 2), `exceptions` (O1) and `dispatch` (O3) (step 5) are
-built. The map, money and settings features arrive in step 9.
+built. `finance` is step 8. The map and settings features arrive in step 9.
 
 **Stack:** Next.js (App Router), TypeScript (strict), Tailwind CSS v4 with the shared tokens,
 generated `@microstock/api-client`.
@@ -12,16 +12,17 @@ generated `@microstock/api-client`.
 
 One folder per feature under `features/`, with its components, hooks and API calls together.
 
-| Folder                    | What                                                     |
-| ------------------------- | -------------------------------------------------------- |
-| `app/`                    | Routes (App Router)                                      |
-| `features/system-status/` | Backend status card on the home page                     |
-| `features/auth/`          | Staff sign-in (Google Workspace; dev sign-in locally)    |
-| `features/approvals/`     | Approvals queue and document review (design O4)          |
-| `features/exceptions/`    | Exceptions inbox by urgency with suggested fixes (O1)    |
-| `features/dispatch/`      | Dispatch board: slots, trip columns, carrier shares (O3) |
-| `features/shell/`         | Sidebar                                                  |
-| `lib/session.ts`          | Staff token in an httpOnly cookie; typed backend client  |
+| Folder                    | What                                                            |
+| ------------------------- | --------------------------------------------------------------- |
+| `app/`                    | Routes (App Router)                                             |
+| `features/system-status/` | Backend status card on the home page                            |
+| `features/auth/`          | Staff sign-in (Google Workspace; dev sign-in locally)           |
+| `features/approvals/`     | Approvals queue and document review (design O4)                 |
+| `features/exceptions/`    | Exceptions inbox by urgency with suggested fixes (O1)           |
+| `features/dispatch/`      | Dispatch board: slots, trip columns, carrier shares (O3)        |
+| `features/finance/`       | Statements, stockist pay, payout runs, billing switches, ledger |
+| `features/shell/`         | Sidebar                                                         |
+| `lib/session.ts`          | Staff token in an httpOnly cookie; typed backend client         |
 
 ## Run
 
@@ -45,6 +46,11 @@ check is approved (IDN-02, CAT-02). Every decision sends a reason (OPS-01).
 
 Microsoft Entra sign-in is supported by the backend; its button is added when the first ops team
 uses Microsoft accounts (`TODO(decision: which SSO provider the ops team uses)`).
+
+## Finance (step 8)
+
+`/finance` lists brand statements and stockist pay. Payout runs and the switches (who collects payments, GST
+e-commerce operator, tax rates) need an admin and a reason (OPS-01).
 
 ## Checks
 

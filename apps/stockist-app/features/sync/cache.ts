@@ -17,6 +17,9 @@ export type PackOrder = components["schemas"]["PickListOrderView"];
 /** A trip the rider collects, as the backend sends it. */
 export type Pickup = components["schemas"]["PickupView"];
 
+/** One month's pay, as the backend sends it. */
+export type EarningsMonth = components["schemas"]["EarningsView"];
+
 /** The signed-in stockist, kept so the app opens straight to home, even offline. */
 export interface StockistSession {
   readonly token: string;
@@ -60,6 +63,11 @@ export const cache = {
   savePackList: (orders: PackOrder[]) => writeJson("cached_pack_list", orders),
   pickups: () => readJson<Pickup[]>("cached_pickups", []),
   savePickups: (pickups: Pickup[]) => writeJson("cached_pickups", pickups),
+  /** The last copy of a month's earnings (`YYYY-MM`), kept per stockist because a phone can be shared. */
+  earnings: (stockistId: string, month: string) =>
+    readJson<EarningsMonth | undefined>(`earnings_${stockistId}_${month}`, undefined),
+  saveEarnings: (earnings: EarningsMonth) =>
+    writeJson(`earnings_${earnings.stockistId}_${earnings.month}`, earnings),
   /** Packs and handovers done on the phone but maybe not uploaded yet, by assignment or trip ID. */
   doneWork: () => readJson<string[]>("done_dispatch", []),
   markWorkDone: async (id: string) =>

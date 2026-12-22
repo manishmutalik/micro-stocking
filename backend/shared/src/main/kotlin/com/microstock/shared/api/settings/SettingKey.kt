@@ -12,6 +12,7 @@ package com.microstock.shared.api.settings
  * @property usedBy the modules that read it (documentation only)
  * @property openDecision when not null, the value has not been agreed yet: the setting starts
  *   unset and the feature that reads it stays switched off until ops sets it
+ * @property choices the allowed values of a [SettingType.CHOICE] setting, empty for every other type
  */
 @Suppress("MaxLineLength")
 enum class SettingKey(
@@ -19,6 +20,7 @@ enum class SettingKey(
     val type: SettingType,
     val usedBy: String,
     val openDecision: String? = null,
+    val choices: List<String> = emptyList(),
 ) {
     PLAN_FULFIL_MONTHLY_FEE("plan.fulfil.monthlyFee", SettingType.MONEY_PAISE, "Payments"),
     PLAN_FULFIL_COMMISSION_PCT("plan.fulfil.commissionPct", SettingType.PERCENT_BPS, "Payments"),
@@ -80,6 +82,29 @@ enum class SettingKey(
     // NTF-04: messages are queued and retried. The handover names no numbers; values seeded in step 6.
     NOTIFICATIONS_MAX_ATTEMPTS("notifications.maxAttempts", SettingType.COUNT, "Notifications (NTF-04)"),
     NOTIFICATIONS_RETRY_MINUTES("notifications.retryMinutes", SettingType.MINUTES, "Notifications (NTF-04)"),
+
+    // PAY-07 switch: who collects Storefront payments. Stored on each payment when it starts, so a change
+    // only affects new orders (ORD-05). TODO(decision: payment collector): Manish hasn't chosen; NETWORK is the default.
+    PAYMENTS_STOREFRONT_COLLECTOR(
+        "payments.storefrontCollector",
+        SettingType.CHOICE,
+        "Payments (PAY-07)",
+        choices = listOf("NETWORK", "BRAND"),
+    ),
+
+    // Switch: whether the network is an e-commerce operator for GST, and so keeps back tax collected at
+    // source from brand payouts. TODO(decision: GST operator): OFF until Manish's accountant confirms.
+    GST_ECOMMERCE_OPERATOR("gst.ecommerceOperator", SettingType.CHOICE, "Payments (statements)", choices = listOf("OFF", "ON")),
+    GST_TCS_PCT("gst.tcsPct", SettingType.PERCENT_BPS, "Payments (statements, only while gst.ecommerceOperator is ON)"),
+    GST_ON_FEES_PCT(
+        "gst.onFeesPct",
+        SettingType.PERCENT_BPS,
+        "Payments (statements)",
+        openDecision = "GST rate added to the network's own fees; no GST line is added until set",
+    ),
+
+    // PAY-04: days from the end of a statement week (Sunday) to the brand's payout. Design B6 shows 2 (Tuesday).
+    BILLING_PAYOUT_DELAY_DAYS("billing.payoutDelayDays", SettingType.DAYS, "Payments (PAY-04)"),
     SUPPORT_AUTO_RESHIP_LIMIT(
         "support.autoReshipLimit",
         SettingType.MONEY_PAISE,

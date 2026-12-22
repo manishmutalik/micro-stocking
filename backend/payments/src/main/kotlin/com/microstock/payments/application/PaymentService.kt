@@ -3,11 +3,13 @@
 
 package com.microstock.payments.application
 
+import com.microstock.payments.api.Collector
 import com.microstock.payments.api.PAYMENTS_MODULE
 import com.microstock.payments.api.PaymentCaptured
 import com.microstock.payments.api.PaymentStatus
 import com.microstock.payments.api.PaymentSummary
 import com.microstock.payments.api.PaymentsApi
+import com.microstock.payments.api.RefundChargedTo
 import com.microstock.payments.api.RefundIssued
 import com.microstock.payments.api.RefundSummary
 import com.microstock.payments.infrastructure.JdbcPayments
@@ -21,7 +23,8 @@ import com.microstock.shared.api.ids.CityId
 import com.microstock.shared.api.ids.OrderId
 import com.microstock.shared.api.ids.PaymentId
 import com.microstock.shared.api.money.Money
-import org.springframework.beans.factory.annotation.Value
+import com.microstock.shared.api.settings.SettingKey
+import com.microstock.shared.api.settings.SettingsService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -32,7 +35,8 @@ class PaymentService(
     private val payments: JdbcPayments,
     private val gateway: PaymentGateway,
     private val outbox: EventOutbox,
-    @Value("\${microstock.payments.collector:NETWORK}") private val collector: String,
+    private val books: MoneyBooks,
+    private val settings: SettingsService,
 ) : PaymentsApi {
     @Transactional
     override fun start(
@@ -42,6 +46,7 @@ class PaymentService(
         amount: Money,
     ): PaymentSummary {
         payments.forOrder(orderId)?.let { return summary(it) }
+        val collector = Collector.valueOf(settings.choice(SettingKey.PAYMENTS_STOREFRONT_COLLECTOR, cityId))
         val row =
             PaymentRow(
                 PaymentId.new(),
@@ -50,7 +55,7 @@ class PaymentService(
                 brandId,
                 amount,
                 gateway.name,
-                gateway.createOrder(amount, orderId.toString()),
+                gateway.createOrder(amount, orderId.toString(), GatewayAccount(collector, brandId)),
                 collector,
                 PaymentStatus.CREATED,
                 null,
@@ -81,6 +86,7 @@ class PaymentService(
             PaymentStatus.CREATED -> Unit
         }
         payments.updateStatus(id, PaymentStatus.CAPTURED, method)
+        books.captured(payment)
         outbox.append(PAYMENTS_MODULE, PaymentCaptured(id, payment.orderId, payment.amount.paise, payment.cityId))
         return summary(requireNotNull(payments.lock(id)))
     }
@@ -90,6 +96,7 @@ class PaymentService(
         orderId: OrderId,
         amount: Money,
         reason: String,
+        chargedTo: RefundChargedTo,
     ): RefundSummary {
         val payment = payments.forOrder(orderId)?.let { payments.lock(it.id) } ?: throw NotFoundException("Payment for order", orderId)
         val left = payment.amount - payments.refunded(payment.id)
@@ -97,7 +104,9 @@ class PaymentService(
             throw DomainException(ErrorCode.CONFLICT, "There is nothing left to refund on this order.")
         }
         val id = UUID.randomUUID()
-        payments.insertRefund(id, payment, amount, reason, gateway.refund(payment.gatewayRef, amount))
+        val gatewayRef = gateway.refund(payment.gatewayRef, amount, GatewayAccount(payment.collector, payment.brandId))
+        payments.insertRefund(id, payment, amount, reason, gatewayRef, chargedTo)
+        books.refunded(payment, id, amount, chargedTo, reason)
         outbox.append(PAYMENTS_MODULE, RefundIssued(id, payment.id, orderId, amount.paise, reason, payment.cityId))
         return RefundSummary(id, amount.paise, reason, "PROCESSED")
     }

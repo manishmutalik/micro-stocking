@@ -388,6 +388,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/brands/{brandId}/statements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["statements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brandId}/statements/{statementId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["statement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/brands/{brandId}/stock": {
         parameters: {
             query?: never;
@@ -724,6 +756,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/stockist-earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["stockistEarnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/inbound-notes": {
         parameters: {
             query?: never;
@@ -990,6 +1054,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["capture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{orderId}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["refund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payouts/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["runPayouts"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1300,6 +1396,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/statements/{statementId}/received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["invoiceReceived"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stock-counts": {
         parameters: {
             query?: never;
@@ -1453,6 +1565,22 @@ export interface paths {
         };
         get: operations["availability"];
         put: operations["setAvailability"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stockists/{stockistId}/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["earnings"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1736,6 +1864,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AccountBalanceView: {
+            account: string;
+            /** Format: int64 */
+            balancePaise: number;
+        };
         AreaDetailView: {
             boundary: components["schemas"]["GeoPoint"][];
             /** Format: uuid */
@@ -1872,6 +2005,26 @@ export interface components {
             status: string;
             /** Format: uuid */
             tripId: string;
+        };
+        BrandBillingView: {
+            bankAccountLast4?: string | null;
+            /** Format: uuid */
+            brandId: string;
+            current: components["schemas"]["StatementView"];
+            /** Format: date */
+            freeUntil?: string | null;
+            /** Format: int64 */
+            monthlyFeePaise: number;
+            networkCollects: boolean;
+            /** @enum {string|null} */
+            nextPlan?: "FULFIL" | "STOREFRONT" | null;
+            /** Format: date */
+            nextPlanFeeOn?: string | null;
+            /** Format: date */
+            nextPlanFrom?: string | null;
+            /** @enum {string} */
+            plan: "FULFIL" | "STOREFRONT";
+            statements: components["schemas"]["StatementView"][];
         };
         BrandCheckView: {
             /** @enum {string} */
@@ -2205,9 +2358,66 @@ export interface components {
             /** Format: date-time */
             uploadedAt: string;
         };
+        EarningsLineView: {
+            /** Format: int64 */
+            amountPaise: number;
+            line: string;
+        };
+        EarningsView: {
+            /** Format: int32 */
+            accuracyBps?: number | null;
+            bonusEarned: boolean;
+            /** Format: int64 */
+            bonusPerOrderPaise: number;
+            firstMonth: string;
+            /** Format: int64 */
+            grossPaise: number;
+            lines: components["schemas"]["EarningsLineView"][];
+            /** Format: int32 */
+            minAccuracyBps: number;
+            /** Format: int32 */
+            minOnTimeBps: number;
+            month: string;
+            /** Format: int64 */
+            netPaise: number;
+            /** Format: int32 */
+            onTimeBps?: number | null;
+            /** Format: int32 */
+            packedOrders: number;
+            /** Format: date-time */
+            paidAt?: string | null;
+            /** Format: int64 */
+            perOrderPaise: number;
+            status: string;
+            /** Format: uuid */
+            stockistId: string;
+            stockistName: string;
+            /** Format: int64 */
+            storagePerUnitPaise: number;
+            /** Format: int32 */
+            tdsBps: number;
+            /** Format: int64 */
+            tdsPaise: number;
+            /** Format: int32 */
+            unitsStored: number;
+        };
         ExceptionsInboxView: {
             open: components["schemas"]["OpsExceptionView"][];
             resolved: components["schemas"]["OpsExceptionView"][];
+        };
+        FinanceOverview: {
+            accounts: components["schemas"]["AccountBalanceView"][];
+            /** Format: int32 */
+            dueNowCount: number;
+            /** Format: int64 */
+            dueNowPaise: number;
+            ledgerBalanced: boolean;
+            /** Format: int64 */
+            owedByBrandsPaise: number;
+            runs: components["schemas"]["PayoutRunView"][];
+            /** Format: int64 */
+            scheduledPaise: number;
+            statements: components["schemas"]["StatementView"][];
         };
         GeoPoint: {
             /** Format: double */
@@ -2254,6 +2464,20 @@ export interface components {
             /** Format: email */
             email?: string | null;
             phone: string;
+        };
+        InvoiceReceivedBody: {
+            reason?: string | null;
+        };
+        InvoiceView: {
+            /** Format: int64 */
+            feesPaise: number;
+            /** Format: int64 */
+            gstPaise: number;
+            /** Format: date */
+            issuedOn: string;
+            number: string;
+            /** Format: int64 */
+            totalPaise: number;
         };
         LinkBody: {
             code: string;
@@ -2421,6 +2645,30 @@ export interface components {
             /** @enum {string} */
             status: "CREATED" | "CAPTURED" | "FAILED" | "CANCELLED";
         };
+        PayoutRunBody: {
+            /** Format: uuid */
+            cityId: string;
+            /** @enum {string} */
+            kind: "BRANDS" | "STOCKISTS";
+            month?: string | null;
+            reason?: string | null;
+        };
+        PayoutRunView: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            failedCount: number;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "BRANDS" | "STOCKISTS";
+            period: string;
+            reason: string;
+            /** Format: int32 */
+            sentCount: number;
+            /** Format: int64 */
+            totalPaise: number;
+        };
         PhotoView: {
             key: string;
         };
@@ -2566,6 +2814,21 @@ export interface components {
             cartons: components["schemas"]["CartonReceipt"][];
             photoKey?: string | null;
         };
+        RefundBody: {
+            /** Format: int64 */
+            amountPaise: number;
+            /** @enum {string} */
+            chargedTo: "BRAND" | "NETWORK";
+            reason?: string | null;
+        };
+        RefundSummary: {
+            /** Format: int64 */
+            amountPaise: number;
+            /** Format: uuid */
+            id: string;
+            reason: string;
+            status: string;
+        };
         RescheduleBody: {
             /** Format: date */
             date: string;
@@ -2629,12 +2892,13 @@ export interface components {
             skuId: string;
         };
         SettingView: {
+            choices: string[];
             /** Format: uuid */
             cityId?: string | null;
             key: string;
             openDecision?: string | null;
             /** @enum {string} */
-            type: "MONEY_PAISE" | "PERCENT_BPS" | "COUNT" | "MONTHS" | "DAYS" | "MINUTES" | "TIME_WINDOW";
+            type: "MONEY_PAISE" | "PERCENT_BPS" | "COUNT" | "MONTHS" | "DAYS" | "MINUTES" | "TIME_WINDOW" | "CHOICE";
             /** Format: date-time */
             updatedAt?: string | null;
             updatedBy?: string | null;
@@ -2830,6 +3094,70 @@ export interface components {
             reason?: string | null;
             /** Format: uuid */
             stockistId: string;
+        };
+        StatementDetailView: {
+            bankAccountLast4?: string | null;
+            gstin?: string | null;
+            legalName: string;
+            orders: components["schemas"]["StatementOrderView"][];
+            statement: components["schemas"]["StatementView"];
+        };
+        StatementLineView: {
+            /** Format: int64 */
+            amountPaise: number;
+            group: string;
+            label: string;
+            line: string;
+        };
+        StatementOrderView: {
+            /** Format: int64 */
+            collectedPaise: number;
+            /** Format: date */
+            date: string;
+            /** Format: int64 */
+            feesPaise: number;
+            /** Format: int64 */
+            netPaise: number;
+            note: string;
+            /** Format: uuid */
+            orderId: string;
+            /** Format: int64 */
+            refundsPaise: number;
+        };
+        StatementView: {
+            /** Format: uuid */
+            brandId: string;
+            brandName: string;
+            /** Format: int64 */
+            collectedPaise: number;
+            /** Format: date */
+            dueOn?: string | null;
+            /** Format: int64 */
+            feesPaise: number;
+            /** Format: uuid */
+            id?: string | null;
+            invoice?: components["schemas"]["InvoiceView"] | null;
+            lines: components["schemas"]["StatementLineView"][];
+            /** Format: int64 */
+            netPaise: number;
+            /** Format: int64 */
+            openingPaise: number;
+            /** Format: int32 */
+            orderCount: number;
+            period: string;
+            /** Format: date */
+            periodEnd: string;
+            /** Format: date */
+            periodStart: string;
+            /** @enum {string} */
+            plan: "FULFIL" | "STOREFRONT";
+            /** Format: int64 */
+            refundsPaise: number;
+            /** Format: date-time */
+            settledAt?: string | null;
+            status: string;
+            /** Format: int64 */
+            taxesPaise: number;
         };
         StockCountLineView: {
             barcode: string;
@@ -3821,6 +4149,51 @@ export interface operations {
             };
         };
     };
+    statements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BrandBillingView"];
+                };
+            };
+        };
+    };
+    statement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brandId: string;
+                statementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StatementDetailView"];
+                };
+            };
+        };
+    };
     brandStock: {
         parameters: {
             query?: never;
@@ -4404,6 +4777,51 @@ export interface operations {
             };
         };
     };
+    overview: {
+        parameters: {
+            query: {
+                cityId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FinanceOverview"];
+                };
+            };
+        };
+    };
+    stockistEarnings: {
+        parameters: {
+            query: {
+                cityId: string;
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EarningsView"][];
+                };
+            };
+        };
+    };
     plan_1: {
         parameters: {
             query?: never;
@@ -4832,6 +5250,56 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PaymentSummary"];
+                };
+            };
+        };
+    };
+    refund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RefundSummary"];
+                };
+            };
+        };
+    };
+    runPayouts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayoutRunBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PayoutRunView"];
                 };
             };
         };
@@ -5340,6 +5808,32 @@ export interface operations {
             };
         };
     };
+    invoiceReceived: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                statementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceReceivedBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StatementView"];
+                };
+            };
+        };
+    };
     start: {
         parameters: {
             query?: never;
@@ -5652,6 +6146,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AvailabilityView"];
+                };
+            };
+        };
+    };
+    earnings: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: never;
+            path: {
+                stockistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EarningsView"];
                 };
             };
         };

@@ -80,9 +80,22 @@ class DefaultSettingsService(
     override fun percent(
         key: SettingKey,
         cityId: CityId?,
-    ): BasisPoints {
+    ): BasisPoints = percentOrNull(key, cityId) ?: throw SettingNotSetException(key)
+
+    override fun percentOrNull(
+        key: SettingKey,
+        cityId: CityId?,
+    ): BasisPoints? {
         SettingValueParser.requireType(key, SettingType.PERCENT_BPS)
-        return SettingValueParser.percent(raw(key, cityId) ?: throw SettingNotSetException(key))
+        return raw(key, cityId)?.let(SettingValueParser::percent)
+    }
+
+    override fun choice(
+        key: SettingKey,
+        cityId: CityId?,
+    ): String {
+        SettingValueParser.requireType(key, SettingType.CHOICE)
+        return raw(key, cityId) ?: throw SettingNotSetException(key)
     }
 
     override fun number(
@@ -201,6 +214,7 @@ class DefaultSettingsService(
         openDecision = key.openDecision?.takeIf { row?.value == null },
         updatedAt = row?.updatedAt,
         updatedBy = row?.updatedBy,
+        choices = key.choices,
     )
 
     private fun evictAfterCommit(key: SettingKey) {

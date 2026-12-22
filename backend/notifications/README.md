@@ -36,12 +36,12 @@ how.
 | `BatchNearExpiry` | | Pull-back alert | Set aside | Near expiry |
 | `AssignmentFailed` | Delay notice (once per order) | | | Order needs a stockist |
 | `PackDeadlineMissed` (dispatch, new in step 6) | | | Reminder | |
-| `StatementIssued`, `PayoutSent` (published from step 8) | | Statement | Earnings | |
+| `StatementIssued`, `PayoutSent` (payments, step 8) | | Statement | Earnings | |
 
 Sign-in codes (IDN-01) are sent straight away by SMS through `OtpNotifier`, which implements identity's
 `OtpMessenger`. They are not retried, and the log keeps the text with the code hidden.
 
-### Payloads expected from build step 8
+### Payloads from payments
 
 - `StatementIssued`: `brandId`, `period` (as shown, e.g. `Dec 2026`), `totalPaise`.
 - `PayoutSent`: `stockistId`, `period`, `amountPaise`.

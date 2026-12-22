@@ -4,7 +4,7 @@ The only mobile app. Stockists use it to receive stock, pack orders, hand them t
 and see their earnings.
 
 **Status:** `apply` (K7, step 2), `home`, `receive` (K2) and `count` (step 3), and `pack` (K3),
-`handover` (K4) and `availability` (K5) (step 5) are built. Packing and handover are saved on the phone
+`handover` (K4) and `availability` (K5) (step 5), and `earnings` (step 8) are built. Packing and handover are saved on the phone
 and upload through the same queue as receiving (job kinds `packed`, `handover`, STK-01); the rider's
 QR code is drawn with plain views from the `qrcode` package, so it works on the phone and on web.
 Words for the new screens are in `features/dispatch/strings.ts` (en, hi, mr).
@@ -16,15 +16,16 @@ offline store. A small screen stack in `App.tsx` stands in for Expo Router (ADR 
 
 One folder per feature under `features/` (screens, hooks and API calls together):
 
-| Folder              | What                                                                |
-| ------------------- | ------------------------------------------------------------------- |
-| `features/home/`    | Today: deliveries to receive, stock count, upload status            |
-| `features/receive/` | Receive stock (K2): scan carton QR codes, check expiry, shelf photo |
-| `features/count/`   | Blind stock count, one item at a time (INV-08)                      |
-| `features/sync/`    | Offline store, cached deliveries and counts, upload queue (STK-01)  |
-| `features/stock/`   | Words for these screens in English, Hindi and Marathi               |
-| `features/apply/`   | Phone OTP, application form, five-document checklist, status (K7)   |
-| `theme.ts`          | Design system values for React Native                               |
+| Folder               | What                                                                          |
+| -------------------- | ----------------------------------------------------------------------------- |
+| `features/home/`     | Today: deliveries to receive, stock count, upload status                      |
+| `features/receive/`  | Receive stock (K2): scan carton QR codes, check expiry, shelf photo           |
+| `features/count/`    | Blind stock count, one item at a time (INV-08)                                |
+| `features/earnings/` | A month's pay line by line, in three languages; last seen months work offline |
+| `features/sync/`     | Offline store, cached deliveries and counts, upload queue (STK-01)            |
+| `features/stock/`    | Words for these screens in English, Hindi and Marathi                         |
+| `features/apply/`    | Phone OTP, application form, five-document checklist, status (K7)             |
+| `theme.ts`           | Design system values for React Native                                         |
 
 ## Run
 

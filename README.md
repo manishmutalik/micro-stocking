@@ -71,8 +71,13 @@ files (OpenAPI spec, API client, design tokens CSS) are committed and up to date
 
 ## Build progress
 
-| Step | Scope                                                                 | Status      |
-| ---- | --------------------------------------------------------------------- | ----------- |
-| 1    | Foundations: module 0, Business settings, CI, local setup, app shells | Done        |
-| 2    | Brands and stockists exist: Identity, Catalogue, Ops approvals        | Done        |
-| 3    | Stock is accurate: Inventory, stockist receive and count, brand stock | This branch |
+| Step | Scope                                                                  | Status      |
+| ---- | ---------------------------------------------------------------------- | ----------- |
+| 1    | Foundations: module 0, Business settings, CI, local setup, app shells  | Done        |
+| 2    | Brands and stockists exist: Identity, Catalogue, Ops approvals         | Done        |
+| 3    | Stock is accurate: Inventory, stockist receive and count, brand stock  | Done        |
+| 4    | A customer can order: Storefront, checkout, demo payment, tracking     | Done        |
+| 5    | Orders move: dispatch, delivery, packing and handover                  | Done        |
+| 6    | Everyone is told: notifications                                        | Done        |
+| 7    | Shopify app for Fulfil brands                                          | Done        |
+| 8    | Money closes the loop: statements, plan billing, stockist pay, payouts | This branch |

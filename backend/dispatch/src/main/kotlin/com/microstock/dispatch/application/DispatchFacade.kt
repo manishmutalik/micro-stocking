@@ -8,6 +8,7 @@ import com.microstock.dispatch.api.DispatchProgress
 import com.microstock.dispatch.api.OrderPartView
 import com.microstock.dispatch.api.OrderPlan
 import com.microstock.dispatch.api.OrderPlanRequest
+import com.microstock.dispatch.api.PackingRecord
 import com.microstock.dispatch.api.TripDetails
 import com.microstock.dispatch.api.TripDropDetails
 import com.microstock.dispatch.domain.AssignmentStatus
@@ -17,6 +18,7 @@ import com.microstock.dispatch.infrastructure.JdbcTrips
 import com.microstock.shared.api.geo.GeoPoint
 import com.microstock.shared.api.ids.CityId
 import com.microstock.shared.api.ids.OrderId
+import com.microstock.shared.api.ids.StockistId
 import com.microstock.shared.api.ids.TripId
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -69,6 +71,13 @@ class DispatchFacade(
             failed = drops.count { it == "FAILED" },
         )
     }
+
+    @Transactional(readOnly = true)
+    override fun packingRecord(
+        stockistId: StockistId,
+        from: Instant,
+        until: Instant,
+    ): PackingRecord = assignments.packingRecord(stockistId, from, until, context.now())
 
     @Transactional(readOnly = true)
     override fun tripsForOrder(orderId: OrderId): List<TripId> = trips.forOrder(orderId).map { it.id }

@@ -27,6 +27,7 @@ object SettingValueParser {
                 SettingType.COUNT, SettingType.MONTHS, SettingType.DAYS, SettingType.MINUTES ->
                     require(raw.toInt() >= 0) { "must not be negative" }
                 SettingType.TIME_WINDOW -> TimeWindow.parse(raw)
+                SettingType.CHOICE -> require(raw in key.choices) { "choose ${key.choices.joinToString(" or ")}" }
             }
         } catch (e: IllegalArgumentException) {
             throw ValidationException(

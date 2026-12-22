@@ -380,6 +380,30 @@ class JdbcOrders(
             .query { rs, _ -> order(rs) }
             .list()
 
+    /** When the order was first delivered, or null if it never was. */
+    fun deliveredAt(id: OrderId): Instant? = history(id).firstOrNull { it.status == OrderStatus.DELIVERED }?.at
+
+    /** A brand's orders first delivered from [from] to [until] (exclusive), oldest first, with that time (PAY-04). */
+    fun deliveredBetween(
+        brandId: BrandId,
+        from: Instant,
+        until: Instant,
+    ): List<Pair<OrderRow, Instant>> =
+        jdbc
+            .sql(
+                """
+                SELECT o.*, d.delivered_at FROM orders o
+                JOIN LATERAL (SELECT min(h.at) AS delivered_at FROM order_status_history h
+                              WHERE h.order_id = o.id AND h.status = 'DELIVERED') d ON true
+                WHERE o.brand_id = :brandId AND d.delivered_at >= :from AND d.delivered_at < :until
+                ORDER BY d.delivered_at, o.id
+                """.trimIndent(),
+            ).param("brandId", brandId.value)
+            .param("from", java.sql.Timestamp.from(from))
+            .param("until", java.sql.Timestamp.from(until))
+            .query { rs, _ -> order(rs) to rs.getTimestamp("delivered_at").toInstant() }
+            .list()
+
     /** Lines of an order, in order. */
     fun lines(id: OrderId): List<OrderLineRow> =
         jdbc
