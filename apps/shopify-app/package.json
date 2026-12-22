@@ -2,7 +2,7 @@
   "name": "@microstock/shopify-app",
   "version": "0.1.0",
   "private": true,
-  "description": "Shopify-facing app (Module 9). Build step 1 shell; the Shopify app framework is added in step 7.",
+  "description": "Shopify app (Module 9): install, webhooks, checkout delivery rates and the settings screen inside Shopify admin.",
   "type": "module",
   "scripts": {
     "dev": "node --watch src/main.ts",
@@ -16,5 +16,8 @@
     "@types/node": "^22",
     "eslint": "10.17.0",
     "typescript": "6.0.3"
+  },
+  "dependencies": {
+    "@shopify/shopify-api": "^15.2.0"
   }
 }

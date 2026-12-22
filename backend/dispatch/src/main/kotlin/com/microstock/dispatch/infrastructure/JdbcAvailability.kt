@@ -116,6 +116,26 @@ class JdbcAvailability(
     /** One area, or null. */
     fun area(id: AreaId): AreaRow? = areas(null).firstOrNull { it.id == id }
 
+    /** The PIN codes an area serves (Shopify delivery rates). */
+    fun postcodes(id: AreaId): List<String> =
+        jdbc
+            .sql("SELECT unnest(postcodes) AS code FROM areas WHERE id = :id")
+            .param("id", id.value)
+            .query { rs, _ -> rs.getString("code") }
+            .list()
+
+    /** Replaces the PIN codes an area serves. */
+    fun setPostcodes(
+        id: AreaId,
+        postcodes: List<String>,
+    ) {
+        jdbc
+            .sql("UPDATE areas SET postcodes = CAST(:codes AS text[]) WHERE id = :id")
+            .param("id", id.value)
+            .param("codes", postcodes.joinToString(",", "{", "}"))
+            .update()
+    }
+
     /** Creates an area (status `PLANNED`, DSP-07) from a closed ring of points. */
     fun insertArea(
         id: AreaId,

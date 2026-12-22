@@ -95,3 +95,21 @@ microstock:
       storefront: ${MICROSTOCK_STOREFRONT_URL:http://localhost:3000}
       brand-portal: ${MICROSTOCK_BRAND_PORTAL_URL:http://localhost:3001}
       ops-console: ${MICROSTOCK_OPS_CONSOLE_URL:http://localhost:3002}
+  shopify:
+    # SHP-01: Shopify signs every webhook and rate request with the Shopify app's client secret.
+    # Empty = every webhook is refused.
+    api-secret: ${SHOPIFY_API_SECRET:}
+    # Shared with apps/shopify-app, which sends it on every call to /api/v1/shopify/app/...
+    # Empty = the Shopify app can't reach the backend.
+    app-secret: ${MICROSTOCK_SHOPIFY_APP_SECRET:}
+    # The Shopify app's public address: Shopify calls {app-url}/carrier/rates for delivery rates at checkout.
+    app-url: ${SHOPIFY_APP_URL:http://localhost:3003}
+    api-version: 2026-10
+    # fake = an in-process stand-in for Shopify (until a development store is connected); http = the real Admin API.
+    admin: ${MICROSTOCK_SHOPIFY_ADMIN:fake}
+    # Shopify fulfilments link to the Storefront tracking page (STF-05: shows the brand, not the network).
+    tracking-base-url: ${MICROSTOCK_STOREFRONT_URL:http://localhost:3000}
+    # The app's install link from the Shopify Partner dashboard, shown in the brand portal. Empty = hidden.
+    install-url: ${SHOPIFY_INSTALL_URL:}
+    # Queued stock and tracking writes to Shopify are sent (and failed ones retried) this often.
+    sync-interval: 10s

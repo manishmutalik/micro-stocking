@@ -74,11 +74,12 @@ abstract class AppIntegrationTest {
     /** Re-issues [bearer]'s token so it carries a newly created brand or stockist scope. */
     fun refreshed(bearer: String): String = "Bearer " + postJson("/api/v1/auth/refresh", "", bearer)["token"].asString()
 
-    /** POSTs JSON, expects 2xx, returns the parsed body. */
+    /** POSTs JSON (with any extra [headers]), expects 2xx, returns the parsed body. */
     fun postJson(
         path: String,
         body: String,
         bearer: String?,
+        headers: Map<String, String> = emptyMap(),
     ): JsonNode {
         val result =
             mockMvc
@@ -86,6 +87,7 @@ abstract class AppIntegrationTest {
                     contentType = MediaType.APPLICATION_JSON
                     content = body
                     bearer?.let { header("Authorization", it) }
+                    headers.forEach { (name, value) -> header(name, value) }
                 }.andExpect { status { is2xxSuccessful() } }
                 .andReturn()
         return objectMapper.readTree(result.response.contentAsString.ifBlank { "{}" })

@@ -58,6 +58,12 @@ interface AreaLocator {
 
     /** One area by ID, or null. */
     fun area(id: AreaId): AreaSummary?
+
+    /** The areas of [cityId] that serve PIN code [postcode] (any status), by name. */
+    fun areasForPostcode(
+        cityId: CityId,
+        postcode: String,
+    ): List<AreaSummary>
 }
 
 /** Lists the cities the network operates in. */

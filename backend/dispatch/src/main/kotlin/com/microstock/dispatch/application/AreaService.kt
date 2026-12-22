@@ -35,6 +35,7 @@ data class AreaDetailView(
     val boundary: List<GeoPoint>,
     val commitments: List<CommitmentView>,
     val opening: AreaOpeningCheck,
+    val postcodes: List<String> = emptyList(),
 )
 
 /** A brand's commitment. */
@@ -58,6 +59,7 @@ data class UpdateAreaInput(
     val status: String? = null,
     val boundary: List<GeoPoint>? = null,
     val reason: String? = null,
+    val postcodes: List<String>? = null,
 )
 
 /** Area use cases (ops only). */
@@ -128,6 +130,7 @@ class AreaService(
             }
         }
         store.updateArea(id, input.name?.trim()?.ifBlank { null } ?: area.name, status, input.boundary ?: area.boundary)
+        input.postcodes?.let { store.setPostcodes(id, validPostcodes(it)) }
         record(caller, id, area.cityId, "area.updated", input.reason, area.status, status)
         return detail(requireNotNull(store.area(id)))
     }
@@ -178,7 +181,17 @@ class AreaService(
             area.boundary,
             store.commitments(area.id).map(::commitment),
             check(area),
+            store.postcodes(area.id),
         )
+
+    // Indian PIN codes: six digits, the first not zero.
+    private fun validPostcodes(codes: List<String>): List<String> {
+        val cleaned = codes.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        cleaned.firstOrNull { !PIN_CODE.matches(it) }?.let {
+            throw ValidationException("\"$it\" isn't a PIN code. Use six digits, like 411045.", mapOf("field" to "postcodes"))
+        }
+        return cleaned.sorted()
+    }
 
     private fun commitment(row: CommitmentRow) = CommitmentView(row.brandId, row.ordersPerMonth, row.recordedBy)
 
@@ -209,5 +222,6 @@ class AreaService(
         const val OPS_ONLY = "Only ops can manage areas."
         const val MIN_CORNERS = 3
         val STATUSES = setOf("PLANNED", "OPEN", "PAUSED")
+        val PIN_CODE = Regex("[1-9][0-9]{5}")
     }
 }

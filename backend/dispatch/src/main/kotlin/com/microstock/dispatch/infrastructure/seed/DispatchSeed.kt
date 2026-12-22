@@ -31,8 +31,8 @@ class DispatchSeed(
         jdbc
             .sql(
                 """
-                INSERT INTO areas (id, city_id, name, status, boundary)
-                VALUES (:id, :cityId, 'Baner', 'OPEN', ST_GeogFromText(:polygon)) ON CONFLICT (id) DO NOTHING
+                INSERT INTO areas (id, city_id, name, status, boundary, postcodes)
+                VALUES (:id, :cityId, 'Baner', 'OPEN', ST_GeogFromText(:polygon), '{411045}') ON CONFLICT (id) DO NOTHING
                 """.trimIndent(),
             ).param("id", PunePilotSeed.AREA_BANER.value)
             .param("cityId", PunePilotSeed.CITY_PUNE.value)

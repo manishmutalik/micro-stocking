@@ -27,3 +27,9 @@ microstock:
       webhook-secret: test-fake-carrier-secret
   notifications:
     sender-interval: 1h # tests send queued messages themselves
+  shopify:
+    api-secret: test-shopify-api-secret
+    app-secret: test-shopify-app-secret
+    app-url: https://shopify-app.example
+    tracking-base-url: https://store.example
+    sync-interval: 1h # tests run the sync queue themselves

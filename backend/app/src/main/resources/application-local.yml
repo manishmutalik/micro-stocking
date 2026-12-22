@@ -22,3 +22,8 @@ microstock:
       # The test carrier (seeded for Pune) signs webhooks with a key made at start-up; the ops
       # console's "simulate" buttons use it in-process.
       webhook-secret: ${MICROSTOCK_FAKE_CARRIER_SECRET:${random.uuid}}
+  shopify:
+    # Local-only secrets shared with `pnpm --filter @microstock/shopify-app dev` (see apps/shopify-app/README.md).
+    # The Shopify client secret replaces api-secret once a development store is connected.
+    api-secret: ${SHOPIFY_API_SECRET:local-shopify-api-secret}
+    app-secret: ${MICROSTOCK_SHOPIFY_APP_SECRET:local-shopify-app-secret}

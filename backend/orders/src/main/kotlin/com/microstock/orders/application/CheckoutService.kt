@@ -14,6 +14,7 @@ import com.microstock.inventory.api.ReservationRequest
 import com.microstock.orders.api.ORDERS_MODULE
 import com.microstock.orders.api.OrderPlaced
 import com.microstock.orders.domain.DeliveryOption
+import com.microstock.orders.domain.DropKey
 import com.microstock.orders.domain.OrderCode
 import com.microstock.orders.domain.OrderStatus
 import com.microstock.orders.domain.Price
@@ -34,7 +35,6 @@ import com.microstock.shared.api.errors.NotFoundException
 import com.microstock.shared.api.errors.ValidationException
 import com.microstock.shared.api.events.EventOutbox
 import com.microstock.shared.api.geo.AreaLocator
-import com.microstock.shared.api.geo.CityDirectory
 import com.microstock.shared.api.geo.GeoPoint
 import com.microstock.shared.api.ids.AreaId
 import com.microstock.shared.api.ids.CartId
@@ -47,10 +47,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.security.SecureRandom
 import java.time.Clock
-import java.time.Duration
 import java.time.Instant
-import java.time.ZonedDateTime
-import java.time.temporal.ChronoUnit
 import java.util.Base64
 import java.util.UUID
 
@@ -105,7 +102,7 @@ class CheckoutService(
     private val dispatch: DispatchApi,
     private val settings: SettingsService,
     private val areas: AreaLocator,
-    private val cities: CityDirectory,
+    private val slots: DeliverySlots,
     private val outbox: EventOutbox,
     private val clock: Clock,
 ) {
@@ -214,24 +211,6 @@ class CheckoutService(
         lines = lines.map { OrderPlanLine(it.skuId, it.name, it.packSize, it.quantity) },
     )
 
-    // ORD-04: same-day orders get the window; express gets the next two hours.
-    private fun slot(
-        cityId: CityId,
-        option: DeliveryOption,
-    ): Pair<ZonedDateTime, ZonedDateTime> {
-        val zone = cities.city(cityId)?.timezone ?: error("Unknown city $cityId")
-        return when (option) {
-            DeliveryOption.SAME_DAY -> {
-                val slot = cartService.sameDaySlot(cityId)
-                slot.date.atTime(slot.window.start).atZone(zone) to slot.date.atTime(slot.window.end).atZone(zone)
-            }
-            DeliveryOption.EXPRESS -> {
-                val start = ZonedDateTime.now(clock.withZone(zone)).truncatedTo(ChronoUnit.MINUTES)
-                start to start.plus(EXPRESS_WITHIN)
-            }
-        }
-    }
-
     private fun newToken(): String {
         val bytes = ByteArray(TOKEN_BYTES).also(random::nextBytes)
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
@@ -282,7 +261,7 @@ class CheckoutService(
         input: CheckoutInput,
         price: Price,
     ): OrderRow {
-        val slot = slot(cart.cityId, input.deliveryOption)
+        val slot = slots.slot(cart.cityId, input.deliveryOption)
         return OrderRow(
             id = OrderId.new(),
             cityId = cart.cityId,
@@ -310,28 +289,15 @@ class CheckoutService(
     }
 
     private companion object {
-        const val DROP_KEY_LENGTH = 24
-
         /** Short code printed on the pack and read out to riders, e.g. `#4F2A9C`. */
         fun orderCode(id: OrderId) = OrderCode.of(id)
 
-        /** DSP-05: a hash of the normalised address and its map point (about 11 m), so equal addresses match. */
-        fun dropKey(address: AddressRow): String {
-            val text =
-                listOf(address.flat, address.building)
-                    .joinToString("|") { it.lowercase().replace(Regex("[^a-z0-9]"), "") } +
-                    "|%.4f|%.4f".format(java.util.Locale.ROOT, address.latitude, address.longitude)
-            val digest =
-                java.security.MessageDigest
-                    .getInstance("SHA-256")
-                    .digest(text.toByteArray())
-            return digest.joinToString("") { "%02x".format(it) }.take(DROP_KEY_LENGTH)
-        }
+        /** DSP-05: equal addresses give equal keys. */
+        fun dropKey(address: AddressRow): String = DropKey.of(address.flat, address.building, address.latitude, address.longitude)
 
         const val VERIFY_PHONE = "Please verify your phone number first."
         const val TOKEN_BYTES = 18
         const val PHONE_TAIL = 4
-        val EXPRESS_WITHIN: Duration = Duration.ofHours(2)
 
         // ORD-05: the settings that priced the order, stored on it.
         val APPLIED_SETTINGS =

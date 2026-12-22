@@ -28,3 +28,7 @@ microstock:
       storefront: ${MICROSTOCK_STOREFRONT_URL:https://micro-stockist-storefront-npqr.onrender.com}
       brand-portal: ${MICROSTOCK_BRAND_PORTAL_URL:https://micro-stockist-brands-npqr.onrender.com}
       ops-console: ${MICROSTOCK_OPS_CONSOLE_URL:https://micro-stockist-ops-npqr.onrender.com}
+  shopify:
+    # Fake Shopify until Manish's development store is connected (then MICROSTOCK_SHOPIFY_ADMIN=http and the
+    # Shopify client secret in SHOPIFY_API_SECRET). The app secret is shared with the Shopify app service.
+    tracking-base-url: ${MICROSTOCK_STOREFRONT_URL:https://micro-stockist-storefront-npqr.onrender.com}

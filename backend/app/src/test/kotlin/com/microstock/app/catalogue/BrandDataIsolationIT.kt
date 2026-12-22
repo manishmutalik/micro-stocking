@@ -67,6 +67,18 @@ class BrandDataIsolationIT : AppIntegrationTest() {
             ),
             // Orders (step 4)
             Triple(HttpMethod.GET, "/api/v1/brands/$otherBrand/orders", null),
+            // Shopify (step 7)
+            Triple(HttpMethod.GET, "/api/v1/brands/$otherBrand/shopify", null),
+            Triple(HttpMethod.POST, "/api/v1/brands/$otherBrand/shopify/link-code", ""),
+            Triple(HttpMethod.GET, "/api/v1/brands/$otherBrand/shopify/variants", null),
+            Triple(
+                HttpMethod.PUT,
+                "/api/v1/brands/$otherBrand/shopify/variants/mapping",
+                """{"variantGid":"gid://shopify/ProductVariant/1"}""",
+            ),
+            Triple(HttpMethod.POST, "/api/v1/brands/$otherBrand/shopify/products/sync", ""),
+            Triple(HttpMethod.PUT, "/api/v1/brands/$otherBrand/shopify/delivery-options", """{"offerSameDay":true,"offerExpress":true}"""),
+            Triple(HttpMethod.POST, "/api/v1/brands/$otherBrand/shopify/stock/push", ""),
         )
 
     @Test

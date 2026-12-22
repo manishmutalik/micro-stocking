@@ -6,6 +6,7 @@ package com.microstock.inventory.api
 
 import com.microstock.shared.api.errors.ErrorCode
 import com.microstock.shared.api.ids.AreaId
+import com.microstock.shared.api.ids.CityId
 import com.microstock.shared.api.ids.OrderId
 import com.microstock.shared.api.ids.ReservationId
 import com.microstock.shared.api.ids.SkuId
@@ -28,6 +29,15 @@ interface InventoryApi {
     fun availability(
         skuId: SkuId,
         areaId: AreaId,
+    ): Int
+
+    /**
+     * INV-06 / INV-07: units of [skuId] that can be sold anywhere in [cityId] now, over every stockist
+     * there (the Shopify integration pushes this per city, minus `shopify.stockBuffer`: SHP-04).
+     */
+    fun availabilityInCity(
+        skuId: SkuId,
+        cityId: CityId,
     ): Int
 
     /** INV-06: sellable units of [skuId] at one stockist (the same pool serves both plans and every channel). */

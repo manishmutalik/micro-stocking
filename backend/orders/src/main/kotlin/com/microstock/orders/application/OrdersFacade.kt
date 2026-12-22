@@ -2,6 +2,8 @@
 
 package com.microstock.orders.application
 
+import com.microstock.orders.api.ImportOrderRequest
+import com.microstock.orders.api.ImportedOrder
 import com.microstock.orders.api.OrderFacts
 import com.microstock.orders.api.OrdersApi
 import com.microstock.orders.domain.OrderCode
@@ -14,7 +16,10 @@ import org.springframework.transaction.annotation.Transactional
 @Service
 class OrdersFacade(
     private val orders: JdbcOrders,
+    private val imports: OrderImportService,
 ) : OrdersApi {
+    override fun importOrder(request: ImportOrderRequest): ImportedOrder = imports.import(request)
+
     @Transactional(readOnly = true)
     override fun orderFacts(orderId: OrderId): OrderFacts? {
         val order = orders.find(orderId) ?: return null
@@ -35,6 +40,7 @@ class OrdersFacade(
             total = order.total,
             itemCount = orders.lines(order.id).sumOf { it.quantity },
             status = order.status.name,
+            channel = order.channel,
         )
     }
 }
