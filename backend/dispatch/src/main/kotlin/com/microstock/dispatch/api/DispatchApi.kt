@@ -51,6 +51,16 @@ interface DispatchApi {
      */
     fun partsForOrder(orderId: OrderId): List<OrderPartView>
 
+    /**
+     * What a stockist packed between [from] (inclusive) and [until] (exclusive), for their monthly pay
+     * (PAY-05): packed order parts, and on-time packing over the parts whose deadline fell in that time.
+     */
+    fun packingRecord(
+        stockistId: StockistId,
+        from: Instant,
+        until: Instant,
+    ): PackingRecord
+
     /** The trips (not cancelled) carrying parts of an order. */
     fun tripsForOrder(orderId: OrderId): List<TripId>
 
@@ -164,6 +174,22 @@ data class OrderPlanLine(
     val packSize: String,
     val quantity: Int,
 )
+
+/**
+ * A stockist's packing over a period.
+ *
+ * @property packed order parts packed in the period
+ * @property due parts whose pack deadline passed in the period (including ones moved away after a miss)
+ * @property onTime how many of [due] were packed by their deadline
+ */
+data class PackingRecord(
+    val packed: Int,
+    val due: Int,
+    val onTime: Int,
+) {
+    /** On-time packing in basis points, or null when nothing was due. */
+    val onTimeBps: Int? get() = if (due == 0) null else (onTime * 10_000L / due).toInt()
+}
 
 /** Who packs what (one part per stockist). */
 data class OrderPlan(

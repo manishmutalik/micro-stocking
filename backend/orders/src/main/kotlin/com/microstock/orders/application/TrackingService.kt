@@ -14,6 +14,7 @@ import com.microstock.orders.infrastructure.JdbcOrders
 import com.microstock.orders.infrastructure.OrderRow
 import com.microstock.payments.api.PaymentStatus
 import com.microstock.payments.api.PaymentsApi
+import com.microstock.payments.api.RefundChargedTo
 import com.microstock.shared.api.errors.DomainException
 import com.microstock.shared.api.errors.ErrorCode
 import com.microstock.shared.api.errors.NotFoundException
@@ -226,7 +227,7 @@ class TrackingService(
     }
 
     private fun refundDeliveryFee(order: OrderRow): String {
-        payments.refund(order.id, order.customerDeliveryFee, "ORD-07 late delivery: delivery fee refunded")
+        payments.refund(order.id, order.customerDeliveryFee, "ORD-07 late delivery: delivery fee refunded", RefundChargedTo.NETWORK)
         return DELIVERY_FEE_REFUNDED
     }
 

@@ -9,6 +9,7 @@ import com.microstock.shared.api.ids.StockistId
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import java.sql.ResultSet
+import java.sql.Timestamp
 import java.time.Instant
 import java.util.UUID
 
@@ -57,6 +58,32 @@ class JdbcStockCounts(
             .query(Int::class.java)
             .optional()
             .orElse(null)
+
+    /** INV-08: unit accuracy (basis points) over the counts submitted in a period, or null if there were none. */
+    fun accuracyBps(
+        stockistId: StockistId,
+        from: Instant,
+        until: Instant,
+    ): Int? =
+        jdbc
+            .sql(
+                """
+                SELECT count(*) AS counts, coalesce(sum(units_expected), 0) AS expected, coalesce(sum(units_off), 0) AS off
+                FROM stock_counts
+                WHERE stockist_id = :id AND status = 'SUBMITTED' AND submitted_at >= :from AND submitted_at < :until
+                """.trimIndent(),
+            ).param("id", stockistId.value)
+            .param("from", Timestamp.from(from))
+            .param("until", Timestamp.from(until))
+            .query { rs, _ -> Triple(rs.getInt("counts"), rs.getLong("expected"), rs.getLong("off")) }
+            .single()
+            .let { (counts, expected, off) ->
+                when {
+                    counts == 0 -> null
+                    expected == 0L -> if (off == 0L) FULL_BPS else 0
+                    else -> ((expected - off).coerceAtLeast(0) * FULL_BPS / expected).toInt()
+                }
+            }
 
     /** Saves a new open count with the batches to count. */
     fun insert(
@@ -197,5 +224,9 @@ class JdbcStockCounts(
             createdAt = rs.getTimestamp("created_at").toInstant(),
             submittedAt = rs.getTimestamp("submitted_at")?.toInstant(),
         )
+    }
+
+    private companion object {
+        const val FULL_BPS = 10_000
     }
 }

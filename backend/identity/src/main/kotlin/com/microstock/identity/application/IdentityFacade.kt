@@ -7,6 +7,7 @@ import com.microstock.identity.api.BrandTeamContact
 import com.microstock.identity.api.IdentityApi
 import com.microstock.identity.api.StaffContact
 import com.microstock.identity.api.StockistContact
+import com.microstock.identity.api.StockistPayee
 import com.microstock.identity.api.StockistStatus
 import com.microstock.identity.api.StockistSummary
 import com.microstock.identity.domain.StockistVerification
@@ -14,6 +15,7 @@ import com.microstock.identity.infrastructure.JdbcBrandUsers
 import com.microstock.identity.infrastructure.JdbcStaffUsers
 import com.microstock.identity.infrastructure.JdbcStockists
 import com.microstock.identity.infrastructure.JdbcUsers
+import com.microstock.identity.infrastructure.StockistRow
 import com.microstock.shared.api.ids.BrandId
 import com.microstock.shared.api.ids.CityId
 import com.microstock.shared.api.ids.StockistId
@@ -54,6 +56,18 @@ class IdentityFacade(
             .sortedBy { it.displayName }
 
     @Transactional(readOnly = true)
+    override fun payableStockists(cityId: CityId): List<StockistPayee> =
+        stockists
+            .listByStatus(PAID_STATUSES)
+            .filter { it.cityId == cityId }
+            .map(::payee)
+            .sortedBy { it.displayName }
+
+    override fun stockistPayee(id: StockistId): StockistPayee? = stockists.find(id)?.takeIf { it.status in PAID_STATUSES }?.let(::payee)
+
+    private fun payee(it: StockistRow) = StockistPayee(it.id, it.cityId, it.displayName, it.status, it.approvedAt ?: it.appliedAt)
+
+    @Transactional(readOnly = true)
     override fun stockistContact(id: StockistId): StockistContact? =
         stockists.find(id)?.let { StockistContact(it.id, it.cityId, it.displayName, it.phone.value, it.preferredLanguage) }
 
@@ -76,4 +90,8 @@ class IdentityFacade(
         displayName: String,
         email: String?,
     ) = brandTeam.addFirstAdmin(brandId, cityId, userId, displayName, email)
+
+    private companion object {
+        val PAID_STATUSES = listOf(StockistStatus.APPROVED, StockistStatus.SUSPENDED)
+    }
 }

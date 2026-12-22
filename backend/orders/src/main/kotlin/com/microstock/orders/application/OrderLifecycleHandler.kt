@@ -11,6 +11,7 @@ import com.microstock.orders.domain.OrderStatus
 import com.microstock.orders.infrastructure.JdbcOrders
 import com.microstock.orders.infrastructure.OrderRow
 import com.microstock.payments.api.PaymentsApi
+import com.microstock.payments.api.RefundChargedTo
 import com.microstock.shared.api.events.EventHandler
 import com.microstock.shared.api.events.EventOutbox
 import com.microstock.shared.api.events.PublishedEvent
@@ -46,7 +47,7 @@ class OrderLifecycleHandler(
                 move(order, OrderStatus.PAID, "Payment received")
                 outbox.append(ORDERS_MODULE, OrderPaid(order.id, order.brandId, order.cityId))
             }
-            OrderStatus.CANCELLED -> payments.refund(order.id, order.total, "Paid after the order was cancelled")
+            OrderStatus.CANCELLED -> payments.refund(order.id, order.total, "Paid after the order was cancelled", RefundChargedTo.BRAND)
             else -> Unit
         }
     }

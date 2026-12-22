@@ -12,6 +12,7 @@ import com.microstock.orders.infrastructure.JdbcOrders
 import com.microstock.orders.infrastructure.OrderRow
 import com.microstock.payments.api.PaymentStatus
 import com.microstock.payments.api.PaymentsApi
+import com.microstock.payments.api.RefundChargedTo
 import com.microstock.shared.api.audit.AuditCategory
 import com.microstock.shared.api.audit.AuditEntry
 import com.microstock.shared.api.audit.AuditLog
@@ -109,7 +110,7 @@ class OpsOrderService(
         if (order.customerDeliveryFee.paise == 0L || refundable < order.customerDeliveryFee.paise) {
             throw ValidationException("There is no delivery fee left to refund on this order.")
         }
-        payments.refund(order.id, order.customerDeliveryFee, "Delivery fee refunded by ops: $why")
+        payments.refund(order.id, order.customerDeliveryFee, "Delivery fee refunded by ops: $why", RefundChargedTo.NETWORK)
         orders.addHistory(order.id, order.cityId, order.status, "Delivery fee refunded")
         inbox.forOrder(order.id).filter { it.status == "OPEN" && it.kind.name == "CUSTOMER_ISSUE" }.forEach {
             inbox.resolve(it.id, "Delivery fee refunded: $why", caller.auditLabel())
@@ -142,7 +143,7 @@ class OpsOrderService(
             return 0
         }
         val rest = payment.amountPaise - payment.refundedPaise
-        if (rest > 0) payments.refund(order.id, Money(rest), reason)
+        if (rest > 0) payments.refund(order.id, Money(rest), reason, RefundChargedTo.BRAND)
         return rest
     }
 

@@ -3,12 +3,14 @@
 
 package com.microstock.catalogue.application
 
+import com.microstock.catalogue.api.BrandBillingFacts
 import com.microstock.catalogue.api.BrandPlan
 import com.microstock.catalogue.api.BrandStatus
 import com.microstock.catalogue.api.BrandSummary
 import com.microstock.catalogue.api.CatalogueApi
 import com.microstock.catalogue.api.SkuSummary
 import com.microstock.catalogue.api.StorefrontSummary
+import com.microstock.catalogue.infrastructure.BrandRow
 import com.microstock.catalogue.infrastructure.JdbcBrands
 import com.microstock.catalogue.infrastructure.JdbcSkus
 import com.microstock.catalogue.infrastructure.JdbcStorefront
@@ -98,6 +100,29 @@ class CatalogueFacade(
             .find(
                 id,
             )?.let { BrandSummary(it.id, it.cityId, it.displayName, it.slug, it.plan, it.status, it.pendingPlan, it.pendingPlanFrom) }
+
+    override fun billableBrands(cityId: CityId): List<BrandBillingFacts> =
+        brands
+            .listByStatus(listOf(BrandStatus.VERIFIED, BrandStatus.SUSPENDED))
+            .filter { it.cityId == cityId }
+            .map(::billing)
+
+    override fun billingFacts(brandId: BrandId): BrandBillingFacts? =
+        brands.find(brandId)?.takeIf { it.status in setOf(BrandStatus.VERIFIED, BrandStatus.SUSPENDED) }?.let(::billing)
+
+    private fun billing(it: BrandRow) =
+        BrandBillingFacts(
+            it.id,
+            it.cityId,
+            it.displayName,
+            it.legalName,
+            it.gstin,
+            it.bankIfsc,
+            it.bankAccountLast4,
+            it.plan,
+            it.status,
+            it.verifiedAt ?: it.submittedAt,
+        )
 
     override fun sku(id: SkuId): SkuSummary? = skus.find(id)?.let(::summary)
 

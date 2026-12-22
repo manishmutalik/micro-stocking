@@ -30,17 +30,31 @@ interface PaymentsApi {
     /**
      * Refunds [amount] of the order's captured payment (ORD-07 automatic fixes, cancellations).
      *
+     * @param chargedTo who bears it on the brand's statement (PAY-04)
      * @throws com.microstock.shared.api.errors.DomainException with CONFLICT if nothing captured is left to refund
      */
     fun refund(
         orderId: OrderId,
         amount: Money,
         reason: String,
+        chargedTo: RefundChargedTo,
     ): RefundSummary
 
     /** Cancels a payment that was never captured (abandoned checkout). Does nothing otherwise. */
     fun cancel(orderId: OrderId)
 }
+
+/**
+ * Who bears a refund. `BRAND`: it reduces the brand's sale (a cancelled order, a product problem). `NETWORK`:
+ * our cost, such as a late delivery (ORD-07), which never reduces the brand's payout.
+ */
+enum class RefundChargedTo { BRAND, NETWORK }
+
+/**
+ * PAY-07: whose gateway account receives a Storefront payment. TODO(decision: payment collector): switched by
+ * the Business setting `payments.storefrontCollector`; each payment keeps the value it started with.
+ */
+enum class Collector { NETWORK, BRAND }
 
 /** Payment status. ORD-02: an order ships only once its payment is `CAPTURED`. */
 enum class PaymentStatus { CREATED, CAPTURED, FAILED, CANCELLED }

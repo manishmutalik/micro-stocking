@@ -37,6 +37,18 @@ interface SettingsService {
         cityId: CityId? = null,
     ): BasisPoints
 
+    /** Reads a percentage setting that may be unset (open decision); null means "feature off". */
+    fun percentOrNull(
+        key: SettingKey,
+        cityId: CityId? = null,
+    ): BasisPoints?
+
+    /** Reads a [SettingType.CHOICE] setting: one of [SettingKey.choices]. @throws SettingNotSetException if unset. */
+    fun choice(
+        key: SettingKey,
+        cityId: CityId? = null,
+    ): String
+
     /** Reads a whole-number setting (counts, months, days, minutes). @throws SettingNotSetException if unset. */
     fun number(
         key: SettingKey,
@@ -91,6 +103,7 @@ interface SettingsService {
  * @property type value type
  * @property cityId the city of this value, or null for the global value
  * @property value raw value as stored, null when unset
+ * @property choices allowed values of a `CHOICE` setting
  * @property openDecision explanation when the value is awaiting a business decision
  */
 data class SettingView(
@@ -102,6 +115,7 @@ data class SettingView(
     val openDecision: String?,
     val updatedAt: Instant?,
     val updatedBy: String?,
+    val choices: List<String> = emptyList(),
 )
 
 /** Thrown when code reads a setting that has no value (for example one awaiting a decision). */

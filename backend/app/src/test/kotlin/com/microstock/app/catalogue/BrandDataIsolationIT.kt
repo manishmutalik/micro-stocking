@@ -79,6 +79,9 @@ class BrandDataIsolationIT : AppIntegrationTest() {
             Triple(HttpMethod.POST, "/api/v1/brands/$otherBrand/shopify/products/sync", ""),
             Triple(HttpMethod.PUT, "/api/v1/brands/$otherBrand/shopify/delivery-options", """{"offerSameDay":true,"offerExpress":true}"""),
             Triple(HttpMethod.POST, "/api/v1/brands/$otherBrand/shopify/stock/push", ""),
+            // Billing (step 8)
+            Triple(HttpMethod.GET, "/api/v1/brands/$otherBrand/statements", null),
+            Triple(HttpMethod.GET, "/api/v1/brands/$otherBrand/statements/$otherSku", null),
         )
 
     @Test

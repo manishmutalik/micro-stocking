@@ -43,7 +43,7 @@ import java.util.Locale
  * | `BatchNearExpiry` | | pull-back alert | set aside | email |
  * | `AssignmentFailed` | delay notice | | | email |
  * | `PackDeadlineMissed` | | | reminder | |
- * | `StatementIssued`, `PayoutSent` (build step 8) | | statement | earnings | |
+ * | `StatementIssued`, `PayoutSent` | | statement | earnings | |
  */
 @Component
 class NotificationPlanner(
@@ -275,7 +275,6 @@ class NotificationPlanner(
         )
     }
 
-    // Build step 8 publishes these; the payload contract is in the module README.
     private fun statementIssued(
         event: PublishedEvent,
         json: JsonNode,
@@ -285,7 +284,7 @@ class NotificationPlanner(
             mapOf(
                 "period" to json.text("period"),
                 "amount" to money(json, "totalPaise"),
-                "portalUrl" to properties.links.brandPortal,
+                "portalUrl" to "${properties.links.brandPortal}/billing",
             )
         return brandMessages("statement_issued.brand", brandId, event.cityId, values, event)
     }

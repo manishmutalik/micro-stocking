@@ -3,6 +3,7 @@
 
 package com.microstock.dispatch.infrastructure
 
+import com.microstock.dispatch.api.PackingRecord
 import com.microstock.dispatch.domain.AssignmentStatus
 import com.microstock.shared.api.ids.AreaId
 import com.microstock.shared.api.ids.BrandId
@@ -355,6 +356,30 @@ class JdbcAssignments(
             .query { rs, _ -> rs.getInt("due") to rs.getInt("on_time") }
             .single()
             .let { (due, onTime) -> if (due == 0) null else onTime * FULL_BPS / due }
+
+    /** PAY-05: parts packed in a period, and on-time packing (as in [onTimeBps]) over deadlines in it. */
+    fun packingRecord(
+        stockistId: StockistId,
+        from: Instant,
+        until: Instant,
+        now: Instant,
+    ): PackingRecord =
+        jdbc
+            .sql(
+                """
+                SELECT count(*) FILTER (WHERE packed_at >= :from AND packed_at < :until) AS packed,
+                       count(*) FILTER (WHERE in_period) AS due,
+                       count(*) FILTER (WHERE in_period AND packed_at <= pack_deadline) AS on_time
+                FROM (SELECT *, pack_deadline >= :from AND pack_deadline < :until AND pack_deadline < :now
+                             AND (status IN ('ASSIGNED', 'PACKED') OR (status = 'REASSIGNED' AND deadline_missed)) AS in_period
+                      FROM assignments WHERE stockist_id = :stockist) a
+                """.trimIndent(),
+            ).param("stockist", stockistId.value)
+            .param("from", Timestamp.from(from))
+            .param("until", Timestamp.from(until))
+            .param("now", Timestamp.from(now))
+            .query { rs, _ -> PackingRecord(rs.getInt("packed"), rs.getInt("due"), rs.getInt("on_time")) }
+            .single()
 
     /** DSP-03: assigned (paid, not packed) parts whose pack deadline passed before [now]. */
     fun missedDeadlines(now: Instant): List<AssignmentRow> =

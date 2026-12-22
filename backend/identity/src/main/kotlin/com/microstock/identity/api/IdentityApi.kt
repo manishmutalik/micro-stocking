@@ -9,6 +9,7 @@ import com.microstock.shared.api.ids.BrandId
 import com.microstock.shared.api.ids.CityId
 import com.microstock.shared.api.ids.StockistId
 import com.microstock.shared.api.ids.UserId
+import java.time.Instant
 
 /** What other modules may ask identity. */
 interface IdentityApi {
@@ -27,6 +28,12 @@ interface IdentityApi {
      * stock by area.
      */
     fun assignableStockists(cityId: CityId): List<StockistSummary>
+
+    /** Every stockist of [cityId] who was ever approved (also suspended ones), by name, for their pay (PAY-05). */
+    fun payableStockists(cityId: CityId): List<StockistPayee>
+
+    /** One stockist's pay facts, or null if unknown or never approved. */
+    fun stockistPayee(id: StockistId): StockistPayee?
 
     /**
      * The verified phone number (E.164, e.g. `+919810000001`) of a phone-OTP user, or null. Orders
@@ -111,6 +118,19 @@ data class StaffContact(
     val userId: UserId,
     val displayName: String,
     val email: String,
+)
+
+/**
+ * What payments needs to pay a stockist (PAY-05).
+ *
+ * @property approvedAt when their first month started
+ */
+data class StockistPayee(
+    val id: StockistId,
+    val cityId: CityId,
+    val displayName: String,
+    val status: StockistStatus,
+    val approvedAt: Instant,
 )
 
 /** Stockist status. `APPLIED` until all five checks pass and ops approve (IDN-02). */

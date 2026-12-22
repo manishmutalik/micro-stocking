@@ -22,6 +22,7 @@ import com.microstock.shared.api.settings.SettingsService
 import org.springframework.stereotype.Component
 import java.time.Clock
 import java.time.LocalDate
+import java.time.ZoneId
 
 /** Facts every inventory use case needs. */
 @Component
@@ -34,6 +35,9 @@ class InventoryContext(
 ) {
     /** Today's date in the city's time zone (expiry dates are calendar dates). */
     fun today(cityId: CityId): LocalDate = LocalDate.now(clock.withZone(cities.city(cityId)?.timezone ?: clock.zone))
+
+    /** The city's time zone. */
+    fun zone(cityId: CityId): ZoneId = cities.city(cityId)?.timezone ?: clock.zone
 
     /** INV-02: `shelfLife.minMonthsAtReceiving` (Business settings) for the city. */
     fun minMonthsAtInbound(cityId: CityId): Int = settings.number(SettingKey.SHELF_LIFE_MIN_MONTHS_AT_RECEIVING, cityId)

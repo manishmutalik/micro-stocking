@@ -4,6 +4,7 @@
 
 package com.microstock.inventory.infrastructure
 
+import com.microstock.inventory.domain.BEFORE_PERIOD
 import com.microstock.inventory.domain.BatchStock
 import com.microstock.inventory.domain.MovementType
 import com.microstock.shared.api.ids.BrandId
@@ -17,7 +18,17 @@ import org.springframework.stereotype.Repository
 import java.sql.ResultSet
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
+
+/** How much a batch's on-hand stock changed on one day (day 0 = first day of the period asked for). */
+data class DailyChange(
+    val batchId: StockBatchId,
+    val brandId: BrandId,
+    val stockistId: StockistId,
+    val dayIndex: Int,
+    val units: Int,
+)
 
 /** A batch row. [onHand] and [reserved] are the trigger-maintained ledger sums (INV-01). */
 data class BatchRow(
@@ -231,6 +242,40 @@ class JdbcLedger(
                     rs.getString("actor"),
                     rs.getString("photo_key"),
                     rs.getTimestamp("occurred_at").toInstant(),
+                )
+            }.list()
+
+    /**
+     * On-hand changes per batch and city day before [until], with everything before [from] summed under
+     * [BEFORE_PERIOD]; day 0 is [from]. Used to count storage days (PAY-02, PAY-05).
+     */
+    fun dailyChanges(
+        cityId: CityId,
+        zone: ZoneId,
+        from: LocalDate,
+        until: LocalDate,
+    ): List<DailyChange> =
+        jdbc
+            .sql(
+                """
+                SELECT b.id, b.brand_id, b.stockist_id,
+                       greatest((m.occurred_at AT TIME ZONE :zone)::date - :from::date, $BEFORE_PERIOD) AS day_index,
+                       sum(m.on_hand_delta) AS units
+                FROM stock_movements m JOIN stock_batches b ON b.id = m.batch_id
+                WHERE b.city_id = :cityId AND m.on_hand_delta <> 0 AND (m.occurred_at AT TIME ZONE :zone)::date < :until::date
+                GROUP BY 1, 2, 3, 4
+                """.trimIndent(),
+            ).param("cityId", cityId.value)
+            .param("zone", zone.id)
+            .param("from", from.toString())
+            .param("until", until.toString())
+            .query { rs, _ ->
+                DailyChange(
+                    StockBatchId(rs.getObject("id", UUID::class.java)),
+                    BrandId(rs.getObject("brand_id", UUID::class.java)),
+                    StockistId(rs.getObject("stockist_id", UUID::class.java)),
+                    rs.getInt("day_index"),
+                    rs.getInt("units"),
                 )
             }.list()
 

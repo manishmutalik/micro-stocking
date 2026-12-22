@@ -7,6 +7,7 @@ import com.microstock.shared.api.ids.BrandId
 import com.microstock.shared.api.ids.CityId
 import com.microstock.shared.api.ids.SkuId
 import com.microstock.shared.api.money.Money
+import java.time.Instant
 import java.time.LocalDate
 
 /** What other modules may ask the catalogue. */
@@ -28,7 +29,32 @@ interface CatalogueApi {
 
     /** The Storefront facts of [brandId] (any status), or null if there is no such brand. */
     fun storefront(brandId: BrandId): StorefrontSummary?
+
+    /** Every brand of [cityId] that was ever verified (also suspended ones), for billing (PAY-03, PAY-04). */
+    fun billableBrands(cityId: CityId): List<BrandBillingFacts>
+
+    /** The billing facts of one brand, or null if it is unknown or was never verified. */
+    fun billingFacts(brandId: BrandId): BrandBillingFacts?
 }
+
+/**
+ * What payments needs to bill and pay a brand.
+ *
+ * @property verifiedAt when ops approved the brand (CAT-02): plan billing starts here (PAY-03)
+ * @property bankAccountLast4 only the last digits; the full number stays encrypted in catalogue
+ */
+data class BrandBillingFacts(
+    val id: BrandId,
+    val cityId: CityId,
+    val displayName: String,
+    val legalName: String,
+    val gstin: String?,
+    val bankIfsc: String?,
+    val bankAccountLast4: String?,
+    val plan: BrandPlan,
+    val status: BrandStatus,
+    val verifiedAt: Instant,
+)
 
 /**
  * A brand's Storefront as other modules see it.

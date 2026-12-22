@@ -6,6 +6,7 @@ package com.microstock.inventory.api
 
 import com.microstock.shared.api.errors.ErrorCode
 import com.microstock.shared.api.ids.AreaId
+import com.microstock.shared.api.ids.BrandId
 import com.microstock.shared.api.ids.CityId
 import com.microstock.shared.api.ids.OrderId
 import com.microstock.shared.api.ids.ReservationId
@@ -99,6 +100,27 @@ interface InventoryApi {
     fun latestCountAccuracyBps(stockistId: StockistId): Int?
 
     /**
+     * INV-08 over a period: unit accuracy of every count the stockist submitted from [from] (inclusive) to
+     * [until] (exclusive), as 1 − units off ÷ units expected in basis points; null without a count
+     * (PAY-05's accuracy bonus needs one that month).
+     */
+    fun countAccuracyBps(
+        stockistId: StockistId,
+        from: Instant,
+        until: Instant,
+    ): Int?
+
+    /**
+     * PAY-02 / PAY-05 storage: for every brand and stockist of [cityId], the units held at the end of the
+     * day before [until] and the days each of them was held since [from] (city dates, day-end stock).
+     */
+    fun storageHeld(
+        cityId: CityId,
+        from: LocalDate,
+        until: LocalDate,
+    ): List<StorageHeld>
+
+    /**
      * INV-01: true when [key] is an uploaded stock photo (`POST /stock-photos`) that may be attached to
      * a record of [stockistId]: it must sit in that stockist's folder. With a null stockist (ops), any
      * stored photo counts. Dispatch and delivery use it for pack and handover photos.
@@ -131,6 +153,19 @@ interface InventoryApi {
         photoKey: String,
     ): ReservationSummary
 }
+
+/**
+ * Storage of one brand's stock at one stockist over a period.
+ *
+ * @property unitsAtEnd units on the shelf at the end of the period
+ * @property unitDays the days those units were held within the period, summed over the units
+ */
+data class StorageHeld(
+    val brandId: BrandId,
+    val stockistId: StockistId,
+    val unitsAtEnd: Int,
+    val unitDays: Long,
+)
 
 /** Error codes inventory callers may see. Codes never change once released. */
 object InventoryErrors {
